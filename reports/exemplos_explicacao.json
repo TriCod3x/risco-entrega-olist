@@ -1,0 +1,131 @@
+[
+  {
+    "faixa": "alto",
+    "probabilidade": 0.8344,
+    "atrasou_de_fato": false,
+    "entrada": {
+      "data_compra": "2018-07-24 20:41:37",
+      "data_estimada_entrega": "2018-08-13",
+      "uf_cliente": "BA",
+      "uf_vendedor": "SP",
+      "categoria_principal": "perfumaria",
+      "qtd_itens": 1,
+      "qtd_vendedores": 1,
+      "valor_produtos": 118.7,
+      "valor_frete": 22.76,
+      "peso_total_g": 400.0,
+      "volume_total_cm3": 4693.0,
+      "tipo_pagamento": "boleto",
+      "parcelas": 1
+    },
+    "principais_fatores": [
+      {
+        "fator": "local_cliente",
+        "descricao": "cliente em BA (Nordeste)",
+        "direcao": "+",
+        "contribuicao": 0.109,
+        "texto": "cliente em BA (Nordeste) (+)"
+      },
+      {
+        "fator": "prazo",
+        "descricao": "prazo de entrega prometido de 19 dias",
+        "direcao": "+",
+        "contribuicao": 0.0485,
+        "texto": "prazo de entrega prometido de 19 dias (+)"
+      },
+      {
+        "fator": "distancia",
+        "descricao": "vendedor e cliente em UFs diferentes (~1430 km)",
+        "direcao": "+",
+        "contribuicao": 0.036,
+        "texto": "vendedor e cliente em UFs diferentes (~1430 km) (+)"
+      }
+    ]
+  },
+  {
+    "faixa": "medio",
+    "probabilidade": 0.596,
+    "atrasou_de_fato": false,
+    "entrada": {
+      "data_compra": "2018-08-08 08:38:49",
+      "data_estimada_entrega": "2018-09-04",
+      "uf_cliente": "GO",
+      "uf_vendedor": "SP",
+      "categoria_principal": "automotivo",
+      "qtd_itens": 1,
+      "qtd_vendedores": 1,
+      "valor_produtos": 159.9,
+      "valor_frete": 19.22,
+      "peso_total_g": 420.0,
+      "volume_total_cm3": 9576.0,
+      "tipo_pagamento": "credit_card",
+      "parcelas": 3
+    },
+    "principais_fatores": [
+      {
+        "fator": "local_cliente",
+        "descricao": "cliente em GO (Centro-Oeste)",
+        "direcao": "+",
+        "contribuicao": 0.169,
+        "texto": "cliente em GO (Centro-Oeste) (+)"
+      },
+      {
+        "fator": "frete",
+        "descricao": "frete de R$ 19,22 (12% do valor)",
+        "direcao": "+",
+        "contribuicao": 0.0975,
+        "texto": "frete de R$ 19,22 (12% do valor) (+)"
+      },
+      {
+        "fator": "prazo",
+        "descricao": "prazo de entrega prometido de 27 dias",
+        "direcao": "-",
+        "contribuicao": -0.0818,
+        "texto": "prazo de entrega prometido de 27 dias (-)"
+      }
+    ]
+  },
+  {
+    "faixa": "baixo",
+    "probabilidade": 0.1814,
+    "atrasou_de_fato": false,
+    "entrada": {
+      "data_compra": "2018-06-07 10:06:19",
+      "data_estimada_entrega": "2018-07-18",
+      "uf_cliente": "MG",
+      "uf_vendedor": "SP",
+      "categoria_principal": "perfumaria",
+      "qtd_itens": 1,
+      "qtd_vendedores": 1,
+      "valor_produtos": 31.9,
+      "valor_frete": 18.23,
+      "peso_total_g": 450.0,
+      "volume_total_cm3": 4352.0,
+      "tipo_pagamento": "boleto",
+      "parcelas": 1
+    },
+    "principais_fatores": [
+      {
+        "fator": "prazo",
+        "descricao": "prazo de entrega prometido de 41 dias",
+        "direcao": "-",
+        "contribuicao": -0.3296,
+        "texto": "prazo de entrega prometido de 41 dias (-)"
+      },
+      {
+        "fator": "frete",
+        "descricao": "frete de R$ 18,23 (57% do valor)",
+        "direcao": "+",
+        "contribuicao": 0.0248,
+        "texto": "frete de R$ 18,23 (57% do valor) (+)"
+      },
+      {
+        "fator": "valor",
+        "descricao": "valor dos produtos de R$ 31,90",
+        "direcao": "-",
+        "contribuicao": -0.0084,
+        "texto": "valor dos produtos de R$ 31,90 (-)"
+      }
+    ]
+  }
+]

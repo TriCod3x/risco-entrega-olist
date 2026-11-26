@@ -1,0 +1,56 @@
+# Sobe o sistema inteiro:
+#   docker compose up --build                    -> usa o banco do .env (Supabase)
+#   docker compose --profile local up --build    -> também sobe um Postgres local (sem internet);
+#                                                   troque a URL do banco no .env (ver .env.example)
+# Acesse: front-end http://localhost:8081 · Swagger http://localhost:8080/swagger-ui.html
+services:
+
+  model-service:
+    build:
+      context: .                              # raiz: o build copia ml/olist_features.py e ml/explicacao.py
+      dockerfile: model-service/Dockerfile
+    environment:
+      MODEL_SERVICE_TOKEN: ${MODEL_SERVICE_TOKEN:-}
+    expose:
+      - "8000"                                # INTERNO: sem "ports", o navegador não alcança o serviço
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      MODEL_SERVICE_URL: http://model-service:8000
+      CORS_ORIGENS: ${CORS_ORIGENS:-http://localhost:8081}
+    ports:
+      - "8080:8080"
+    depends_on:
+      model-service:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8081:80"                             # nginx: serve o React e repassa /api para o backend
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  postgres:                                   # opcional, só com --profile local
+    image: postgres:17-alpine
+    profiles: ["local"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-olist_risco}
+      POSTGRES_USER: ${POSTGRES_USER:-olist}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

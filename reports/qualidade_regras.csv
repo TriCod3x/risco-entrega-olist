@@ -1,0 +1,37 @@
+id,dimensao,nivel,descricao,avaliados_antes,violacoes_antes,pct_antes,avaliados_depois,violacoes_depois,pct_depois,na_api,equivalente_api
+ACU-01,acurácia,pedido,valor dos produtos > 0,98666,0,0.0,96203.0,0.0,0.0,True,valorProdutos: @NotNull @Positive
+ACU-02,acurácia,pedido,valor do frete >= 0,98666,0,0.0,96203.0,0.0,0.0,True,valorFrete: @NotNull @PositiveOrZero
+ACU-03,acurácia,pedido,parcelas entre 1 e 24,99440,2,0.002,96203.0,0.0,0.0,True,parcelas: @NotNull @Min(1) @Max(24)
+ACU-04,acurácia,pedido,UF do cliente é uma das 27 UFs,99441,0,0.0,96203.0,0.0,0.0,True,ufCliente: @NotNull enum Uf (27 valores) -> 400 se inválida
+ACU-05,acurácia,pedido,UF do vendedor é uma das 27 UFs,98666,0,0.0,96203.0,0.0,0.0,True,ufVendedor: @NotNull enum Uf
+ACU-06,acurácia,pedido,peso total > 0 g,98650,6,0.006,96181.0,0.0,0.0,True,pesoTotalG: @NotNull @Positive
+ACU-07,acurácia,pedido,volume total > 0 cm³,98650,0,0.0,96187.0,0.0,0.0,True,volumeTotalCm3: @NotNull @Positive
+ACU-08,acurácia,pedido,"tipo de pagamento em ['credit_card', 'boleto', 'voucher', 'debit_card']",99440,3,0.003,96203.0,0.0,0.0,True,tipoPagamento: @NotNull enum TipoPagamento
+ACU-09,acurácia,pedido,categoria pertence ao catálogo (74 valores),97251,0,0.0,96203.0,0.0,0.0,True,categoriaPrincipal: @NotBlank + CategoriaValidator (lista do input_schema) -> 422
+ACU-10,acurácia,pedido,qtd. de itens entre 1 e 50,98666,0,0.0,96203.0,0.0,0.0,True,qtdItens: @NotNull @Min(1) @Max(50)
+ACU-11,acurácia,pedido,"valores dentro de limites plausíveis (produtos <= 50 mil, frete <= 5 mil, peso <= 500 kg, volume <= 10 m³)",98666,0,0.0,96203.0,0.0,0.0,True,@DecimalMax / @Max nos 4 campos
+COM-01,completude,pedido,"campos obrigatórios preenchidos (data_compra, data_estimada_entrega, uf_cliente, uf_vendedor, categoria_principal, qtd_itens, qtd_vendedores, valor_produtos, valor_frete, tipo_pagamento, parcelas)",99441,2191,2.203,96203.0,0.0,0.0,True,@NotNull / @NotBlank em todos esses campos -> 400
+COM-02,completude,pedido,peso e volume preenchidos,99441,791,0.795,96203.0,22.0,0.023,True,"pesoTotalG, volumeTotalCm3: @NotNull (no treino, o faltante é imputado pela mediana no Pipeline)"
+CON-01,consistência,pedido,data estimada de entrega posterior à compra,99441,0,0.0,96203.0,0.0,0.0,True,@AssertTrue isDataEstimadaPosteriorACompra() no DTO -> 400
+CON-02,consistência,pedido,prazo prometido entre 1 e 180 dias,99441,0,0.0,96203.0,0.0,0.0,True,@AssertTrue isPrazoPlausivel() no DTO -> 400
+CON-03,consistência,pedido,qtd. de vendedores <= qtd. de itens,98666,0,0.0,96203.0,0.0,0.0,True,@AssertTrue isVendedoresAteItens() no DTO -> 400
+CON-04,consistência,pedido,parcelamento (> 1) só em cartão de crédito,99440,213,0.214,96203.0,0.0,0.0,True,@AssertTrue isParcelamentoSoNoCredito() no DTO -> 400
+CON-05,consistência,pedido,valor pago = produtos + frete (tolerância R$ 1),98665,250,0.253,96203.0,242.0,0.252,False,
+CON-06,consistência,pedido,status 'delivered' <=> existe data de entrega,99441,14,0.014,96203.0,0.0,0.0,False,
+CON-07,consistência,pedido,ordem das datas: compra <= envio à transportadora <= entrega,96475,188,0.195,96202.0,184.0,0.191,False,
+TEM-01,tempestividade,pedido,compra dentro da janela de dados confiáveis (2017-01-01 a 2018-08-31),99441,349,0.351,96203.0,0.0,0.0,False,
+TEM-02,tempestividade,pedido,data da compra não está no futuro,99441,0,0.0,96203.0,0.0,0.0,True,dataCompra: @NotNull @PastOrPresent
+TEM-03,tempestividade,pedido,pedido com desfecho conhecido (entregue) na data da extração,99441,2965,2.982,96203.0,0.0,0.0,False,
+UNI-01,unicidade,pedido,um registro por pedido (pedido_id único),99441,0,0.0,96203.0,0.0,0.0,False,
+T-UNI-01,unicidade,tabela,review_id único em order_reviews,99224,1603,1.616,,,,False,
+T-UNI-02,unicidade,tabela,no máximo uma avaliação por pedido,99224,1098,1.107,,,,False,
+T-UNI-03,unicidade,tabela,um único par lat/long por prefixo de CEP no geolocation,1000163,998482,99.832,,,,False,
+T-INT-01,integridade,tabela,"order_items -> orders, products, sellers (FK existe)",112650,0,0.0,,,,False,
+T-INT-02,integridade,tabela,orders -> customers (FK existe),99441,0,0.0,,,,False,
+T-INT-03,integridade,tabela,todo pedido tem ao menos um item,99441,775,0.779,,,,False,
+T-ACU-01,acurácia,tabela,ponto do geolocation dentro do território brasileiro,1000163,42,0.004,,,,False,
+T-ACU-02,acurácia,tabela,valor de cada pagamento > 0,103886,9,0.009,,,,False,
+T-ACU-03,acurácia,tabela,peso do produto > 0 g,32949,4,0.012,,,,False,
+T-COM-01,completude,tabela,produto com categoria,32951,610,1.851,,,,False,
+T-COM-02,completude,tabela,categoria do produto tem tradução,32341,13,0.04,,,,False,
+T-COM-03,completude,tabela,pedido tem data de aprovação,99441,160,0.161,,,,False,

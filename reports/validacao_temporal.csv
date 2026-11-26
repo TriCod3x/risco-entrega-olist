@@ -1,0 +1,19 @@
+modelo,features,validacao,pr_auc,taxa_base,roc_auc,lift_pr_auc
+Gradient Boosting (sem balancear),todas as features,StratifiedKFold (embaralhado),0.2781,0.0798,0.7786,3.4858
+Gradient Boosting (sem balancear),todas as features,temporal 2017-10..2018-01,0.1244,0.0869,0.6248,1.4314
+Gradient Boosting (sem balancear),todas as features,temporal 2018-01..2018-04,0.1927,0.1288,0.6194,1.4959
+Gradient Boosting (sem balancear),sem mês da compra,StratifiedKFold (embaralhado),0.2063,0.0798,0.7257,2.5864
+Gradient Boosting (sem balancear),sem mês da compra,temporal 2017-10..2018-01,0.124,0.0869,0.6103,1.4263
+Gradient Boosting (sem balancear),sem mês da compra,temporal 2018-01..2018-04,0.2471,0.1288,0.6843,1.9179
+Gradient Boosting (sem balancear),sem mês e sem dia da semana,StratifiedKFold (embaralhado),0.2108,0.0798,0.7267,2.6427
+Gradient Boosting (sem balancear),sem mês e sem dia da semana,temporal 2017-10..2018-01,0.1284,0.0869,0.6231,1.4767
+Gradient Boosting (sem balancear),sem mês e sem dia da semana,temporal 2018-01..2018-04,0.2482,0.1288,0.6846,1.9272
+Regressão Logística,todas as features,StratifiedKFold (embaralhado),0.2394,0.0798,0.756,3.0004
+Regressão Logística,todas as features,temporal 2017-10..2018-01,0.1199,0.0869,0.6105,1.3791
+Regressão Logística,todas as features,temporal 2018-01..2018-04,0.2055,0.1288,0.6371,1.5953
+Regressão Logística,sem mês da compra,StratifiedKFold (embaralhado),0.1767,0.0798,0.7019,2.2149
+Regressão Logística,sem mês da compra,temporal 2017-10..2018-01,0.1184,0.0869,0.6083,1.3616
+Regressão Logística,sem mês da compra,temporal 2018-01..2018-04,0.2609,0.1288,0.6932,2.0255
+Regressão Logística,sem mês e sem dia da semana,StratifiedKFold (embaralhado),0.1763,0.0798,0.702,2.2101
+Regressão Logística,sem mês e sem dia da semana,temporal 2017-10..2018-01,0.1205,0.0869,0.6163,1.3859
+Regressão Logística,sem mês e sem dia da semana,temporal 2018-01..2018-04,0.2639,0.1288,0.6951,2.0488

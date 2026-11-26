@@ -1,0 +1,93 @@
+# Configuração do back-end. Valores sensíveis vêm SEMPRE de variáveis de ambiente / .env
+# (nunca escritos aqui). Rodando local, o .env da raiz é importado automaticamente.
+spring:
+  application:
+    name: olist-risco-backend
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      # O pooler do Supabase (plano gratuito) aceita poucas conexões: pool pequeno.
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 10000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # o esquema é do Flyway; o Hibernate só confere
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+
+  flyway:
+    # db/migration: SQL comum (Postgres e H2). db/postgres: só Postgres (triggers de imutabilidade).
+    locations: classpath:db/migration,classpath:db/postgres
+    placeholders:
+      json_type: jsonb
+
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: true   # campo desconhecido = 400 (barreira contra vazamento/erro de digitação)
+
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=50,expireAfterWrite=10m
+
+server:
+  port: 8080
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiracao-minutos: ${JWT_EXPIRACAO_MINUTOS:30}
+    refresh-expiracao-dias: ${JWT_REFRESH_EXPIRACAO_DIAS:7}
+  cors:
+    origens: ${CORS_ORIGENS:http://localhost:5173}
+  model-service:
+    url: ${MODEL_SERVICE_URL:http://localhost:8000}
+    token: ${MODEL_SERVICE_TOKEN:}
+    timeout-ms: 5000
+  revisao:
+    prazo-dias: 15                 # LGPD art. 20 — prazo adotado por analogia ao art. 19, II
+  rate-limit:
+    login-por-minuto: 10           # por IP
+    escrita-por-minuto: 60         # POST/PUT/PATCH/DELETE autenticados, por usuário
+  seed:
+    operador:
+      nome: ${SEED_OPERADOR_NOME:Operador de Teste}
+      email: ${SEED_OPERADOR_EMAIL:}
+      senha: ${SEED_OPERADOR_SENHA:}
+    gestor:
+      nome: ${SEED_GESTOR_NOME:Gestor de Teste}
+      email: ${SEED_GESTOR_EMAIL:}
+      senha: ${SEED_GESTOR_SENHA:}

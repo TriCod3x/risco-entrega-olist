@@ -1,0 +1,16 @@
+passo,acao,linhas_afetadas,linhas_restantes,justificativa
+0_inicio,junção no nível pedido,0,99441,1 linha por order_id
+1_status,remove pedidos com status final != delivered,2963,96478,canceled/unavailable nunca são entregues e shipped/invoiced/processing/created/approved ainda não têm desfecho: não há como saber se atrasariam (alvo indefinido)
+2_sem_data_entrega,remove 'delivered' sem data de entrega,8,96470,inconsistência: status diz entregue mas não há data; sem data não há alvo
+3_sem_itens,remove pedidos sem itens,0,96470,"sem itens não há preço, frete, peso nem categoria (completude); dado não confiável"
+4_janela_temporal,mantém compras entre 2017-01-01 e 2018-08-31,267,96203,tempestividade: 2016 tem meses sem pedidos (fase de implantação da plataforma); a partir de set/2018 só sobram pedidos já entregues de um conjunto ainda em trânsito (censura que subestimaria atrasos)
+5a_envio_antes_compra,mantém (apenas sinaliza),165,96203,"a data de envio é vazamento e não entra no modelo; o alvo usa só entrega x estimada, que estão consistentes"
+5b_entrega_antes_envio,mantém (apenas sinaliza),19,96203,"mesmo motivo; entrega >= compra vale em 100% dos casos, então a data de entrega é plausível"
+6_parcelas_zero,parcelas 0 -> 1,2,96203,"acurácia: não existe compra em 0 parcelas; 0 aparece em pagamentos à vista, então 1 é a interpretação de domínio"
+6b_parcelas_fora_do_credito,parcelas -> 1 quando o meio principal não é cartão de crédito,206,96203,consistência: nos CSVs nenhuma linha fora do cartão tem parcelas > 1; os casos vêm de pedidos mistos (voucher + cartão) em que o voucher teve o maior valor. Na API a mesma regra (CON-04) é exigida do usuário
+7_pagamento_not_defined,not_defined -> nulo,0,96203,valor fora do domínio; vira faltante e é imputado no Pipeline
+8_peso_zero,peso total -> nulo quando algum item tem peso 0,6,96203,acurácia: produto físico não pesa 0 g; imputado pela mediana no Pipeline
+9_sem_categoria,categoria nula -> 'sem_categoria',1356,96203,"completude: a ausência de categoria é informação (cadastro incompleto do vendedor), por isso vira categoria própria em vez de ser imputada pela moda"
+10_alvo,atrasado = data(entrega) > data(estimada),0,96203,comparação por dia; ver docstring
+11_pseudonimizacao,"HMAC-SHA256 com salt em pedido_id, cliente_id, vendedor_id",96203,96203,segurança/necessidade: mantém a capacidade de ligar registros sem expor o ID original
+12_remocao,"remove CEP, cidade (cliente e vendedor) e todo dado de avaliação",0,96203,necessidade/minimização: CEP+cidade são quase-identificadores e a UF basta; avaliação é posterior à entrega (vazamento) e o texto livre pode conter dados pessoais

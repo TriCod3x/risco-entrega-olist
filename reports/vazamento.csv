@@ -1,0 +1,17 @@
+coluna,origem,disponivel_quando,decisao,motivo,auc_univariada
+order_delivered_customer_date,orders,na entrega,REMOVIDA,é o próprio desfecho: entrega - estimada > 0 É o alvo,1.0
+"atraso real (entrega - estimada, em dias)",derivada de orders,na entrega,REMOVIDA,qualquer cálculo com a data real de entrega é o alvo disfarçado,1.0
+tempo real de entrega (entrega - compra),derivada de orders,na entrega,REMOVIDA,idem,0.972
+order_delivered_carrier_date (dias até o envio),orders,no envio (dias depois),REMOVIDA,postagem tardia quase determina o atraso; não existe na hora da compra,0.63
+shipping_limit_date (dias até o limite de postagem),order_items,após a aprovação,REMOVIDA,é calculado como aprovação + N dias; depende da aprovação,0.508
+order_approved_at (horas até a aprovação),orders,minutos a dias depois,REMOVIDA,"a decisão é NO MOMENTO DA COMPRA; a aprovação chega depois (boleto: até dias). Se a decisão fosse movida para após a aprovação, poderia entrar — escolhemos decidir mais cedo",0.549
+review_score,order_reviews,depois da entrega,REMOVIDA,a nota é CONSEQUÊNCIA do atraso (vem depois); usar seria prever o passado,0.831
+review_comment_message / title (tem comentário?),order_reviews,depois da entrega,REMOVIDA,posterior + texto livre com dado pessoal,0.603
+review_creation_date / review_answer_timestamp,order_reviews,depois da entrega,REMOVIDA,posterior; a pesquisa é disparada perto da data prevista,
+order_status (final),orders,no fim do ciclo,REMOVIDA,"status final revela o desfecho (canceled/delivered); na população B é constante, por isso só define a população",
+prazo_prometido_dias,entrada da API,na compra,PERMITIDA,conhecida no checkout,0.511
+valor_frete,entrada da API,na compra,PERMITIDA,conhecida no checkout,0.589
+peso_total_g,entrada da API,na compra,PERMITIDA,conhecida no checkout,0.518
+valor_produtos,entrada da API,na compra,PERMITIDA,conhecida no checkout,0.532
+frete_sobre_valor,entrada da API,na compra,PERMITIDA,conhecida no checkout,0.513
+mesma_uf,entrada da API,na compra,PERMITIDA,conhecida no checkout,0.577

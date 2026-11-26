@@ -1,0 +1,35 @@
+# Perfil de TESTE: H2 em memória no modo PostgreSQL. Nunca usa o Supabase.
+spring:
+  datasource:
+    url: jdbc:h2:mem:testes;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  flyway:
+    locations: classpath:db/migration      # sem db/postgres (triggers plpgsql não existem no H2)
+    placeholders:
+      json_type: json
+  cache:
+    type: none
+
+app:
+  jwt:
+    secret: dGVzdGUtc2VncmVkby1qd3QtY29tLW1haXMtZGUtdHJpbnRhLWUtZG9pcy1ieXRlcy1wYXJhLWhzMjU2LW9r
+    expiracao-minutos: 30
+    refresh-expiracao-dias: 7
+  cors:
+    origens: http://localhost:5173
+  model-service:
+    url: http://localhost:65535
+    token: ""
+  rate-limit:
+    login-por-minuto: 1000
+    escrita-por-minuto: 1000
+  seed:
+    operador:
+      nome: Operador Teste
+      email: operador@teste.local
+      senha: Operador@2026
+    gestor:
+      nome: Gestor Teste
+      email: gestor@teste.local
+      senha: Gestor@2026

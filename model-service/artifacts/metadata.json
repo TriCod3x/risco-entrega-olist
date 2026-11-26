@@ -1,0 +1,234 @@
+{
+  "versao_modelo": "modelo-v1.0.0",
+  "variante": "B — atraso na entrega (entregue em dia posterior à data prometida)",
+  "data_treino": "2026-11-26T00:39:54",
+  "algoritmo": "Gradient Boosting (HistGradientBoostingClassifier)",
+  "hiperparametros": {
+    "min_samples_leaf": 100,
+    "max_leaf_nodes": 15,
+    "max_iter": 400,
+    "max_features": 0.5,
+    "learning_rate": 0.02,
+    "l2_regularization": 1.0
+  },
+  "versao_dados": "dados-v1.0.0",
+  "sha256_dados_treino": "58dfbcc9819724b05ee1121ae85c48bff5b87d76628c071d877b375428320f0c",
+  "periodo_treino": [
+    "2017-01-05",
+    "2018-03-31"
+  ],
+  "periodo_teste": [
+    "2018-04-01",
+    "2018-08-29"
+  ],
+  "n_treino": 64053,
+  "n_teste": 32150,
+  "taxa_atraso_treino": 0.0798,
+  "features_entrada": [
+    "data_compra",
+    "data_estimada_entrega",
+    "uf_cliente",
+    "uf_vendedor",
+    "categoria_principal",
+    "qtd_itens",
+    "qtd_vendedores",
+    "valor_produtos",
+    "valor_frete",
+    "peso_total_g",
+    "volume_total_cm3",
+    "tipo_pagamento",
+    "parcelas"
+  ],
+  "features_modelo": {
+    "numericas": [
+      "qtd_itens",
+      "qtd_vendedores",
+      "valor_produtos",
+      "valor_frete",
+      "peso_total_g",
+      "volume_total_cm3",
+      "parcelas",
+      "prazo_prometido_dias",
+      "distancia_uf_km",
+      "frete_sobre_valor",
+      "mesma_uf"
+    ],
+    "categoricas": [
+      "uf_cliente",
+      "uf_vendedor",
+      "categoria_principal",
+      "tipo_pagamento",
+      "regiao_cliente",
+      "regiao_vendedor"
+    ]
+  },
+  "metrica_principal": "PR-AUC (average precision)",
+  "metrica_operacional": "F2 no limiar",
+  "criterio_escolha_modelo": "maior lift de PR-AUC na validação temporal (walk-forward) dentro do treino",
+  "blocos_validacao_temporal": [
+    [
+      "2017-10-01",
+      "2018-01-01"
+    ],
+    [
+      "2018-01-01",
+      "2018-04-01"
+    ]
+  ],
+  "features_fora_do_modelo": [
+    "mes_compra",
+    "dia_semana_compra"
+  ],
+  "metricas_cv_treino": {
+    "pr_auc_media": 0.2032,
+    "roc_auc_media": 0.7238,
+    "f2_media": 0.3913,
+    "recall_media": 0.6106,
+    "precisao_media": 0.1606,
+    "acuracia_balanceada_media": 0.667,
+    "acuracia_media": 0.7144
+  },
+  "metricas_validacao_temporal": {
+    "temporal_lift_pr_auc": 1.746,
+    "temporal_roc_auc": 0.6568
+  },
+  "busca_hiperparametros": {
+    "pr_auc_padrao": 0.1943,
+    "pr_auc_melhor": 0.1991,
+    "dobras": "validação temporal",
+    "combinacoes_testadas": 20
+  },
+  "calibracao_validacao": {
+    "prob_media_prevista": 0.4468,
+    "taxa_real": 0.1097
+  },
+  "class_weight": "balanced",
+  "limiar": 0.4452,
+  "corte_alto": 0.6443,
+  "criterio_limiar": "máximo F2 nas predições da validação temporal (meses não vistos do treino)",
+  "criterio_corte_alto": "percentil 90 das probabilidades na validação temporal (faixa alta = 10% de maior risco, capacidade de contato)",
+  "taxa_base_validacao": 0.1097,
+  "validacao_no_limiar": {
+    "precisao": 0.1602,
+    "recall": 0.6966,
+    "pct_pedidos": 0.477
+  },
+  "validacao_no_corte_alto": {
+    "precisao": 0.2685,
+    "recall": 0.2448,
+    "pct_pedidos": 0.1
+  },
+  "faixas": [
+    {
+      "faixa": "baixo",
+      "de": 0.0,
+      "ate": 0.4452,
+      "mensagem": "Baixo risco de atraso: seguir o fluxo normal."
+    },
+    {
+      "faixa": "medio",
+      "de": 0.4452,
+      "ate": 0.6443,
+      "mensagem": "Risco médio de atraso: acompanhar a postagem e o rastreio."
+    },
+    {
+      "faixa": "alto",
+      "de": 0.6443,
+      "ate": 1.0,
+      "mensagem": "Alto risco de atraso: considere priorizar o envio e avisar o cliente proativamente."
+    }
+  ],
+  "baseline_explicacao": {
+    "uf_cliente": "SP",
+    "uf_vendedor": "SP",
+    "categoria_principal": "cama_mesa_banho",
+    "qtd_itens": 1.0,
+    "qtd_vendedores": 1.0,
+    "valor_produtos": 85.0,
+    "valor_frete": 16.74,
+    "peso_total_g": 800.0,
+    "volume_total_cm3": 7752.0,
+    "tipo_pagamento": "credit_card",
+    "parcelas": 2.0,
+    "prazo_prometido_dias": 23.63189814814815,
+    "dia_semana_compra": "1",
+    "mes_compra": "3",
+    "mesma_uf": 0.0,
+    "regiao_cliente": "Sudeste",
+    "regiao_vendedor": "Sudeste",
+    "distancia_uf_km": 448.30867991333656,
+    "frete_sobre_valor": 0.22416452442159385
+  },
+  "metodo_explicacao": "contribuição por substituição do grupo de features pelo valor típico do treino (ml/explicacao.py)",
+  "versoes_bibliotecas": {
+    "python": "3.12.10",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "joblib": "1.6.0"
+  },
+  "metricas_teste": {
+    "pr_auc": 0.084,
+    "roc_auc": 0.6786,
+    "f2": 0.2437,
+    "recall": 0.7614,
+    "precisao": 0.0655,
+    "acuracia": 0.5094,
+    "acuracia_balanceada": 0.6296,
+    "brier": 0.244,
+    "pct_sinalizados": 0.5137,
+    "taxa_base": 0.0442,
+    "vp": 1082,
+    "fp": 15435,
+    "fn": 339,
+    "vn": 15294
+  },
+  "metricas_teste_dummy": {
+    "pr_auc": 0.0442,
+    "roc_auc": 0.5,
+    "f2": 0.0,
+    "recall": 0.0,
+    "precisao": 0.0,
+    "acuracia": 0.9558,
+    "acuracia_balanceada": 0.5,
+    "brier": 0.0435,
+    "pct_sinalizados": 0.0,
+    "taxa_base": 0.0442,
+    "vp": 0,
+    "fp": 0,
+    "fn": 1421,
+    "vn": 30729
+  },
+  "faixas_teste": [
+    {
+      "faixa": "baixo",
+      "pedidos": 15633,
+      "atrasados": 339,
+      "taxa_real": 0.0217,
+      "prob_media": 0.3181,
+      "pct_pedidos": 0.4863,
+      "pct_dos_atrasos": 0.2386,
+      "lift": 0.4906
+    },
+    {
+      "faixa": "medio",
+      "pedidos": 10316,
+      "atrasados": 565,
+      "taxa_real": 0.0548,
+      "prob_media": 0.5316,
+      "pct_pedidos": 0.3209,
+      "pct_dos_atrasos": 0.3976,
+      "lift": 1.2392
+    },
+    {
+      "faixa": "alto",
+      "pedidos": 6201,
+      "atrasados": 517,
+      "taxa_real": 0.0834,
+      "prob_media": 0.7398,
+      "pct_pedidos": 0.1929,
+      "pct_dos_atrasos": 0.3638,
+      "lift": 1.8863
+    }
+  ]
+}

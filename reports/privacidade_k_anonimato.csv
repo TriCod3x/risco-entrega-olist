@@ -1,0 +1,15 @@
+momento,quase_identificadores,colunas,registros,grupos,k_minimo,k_mediano_por_registro,pct_registros_unicos_k1,pct_registros_k_menor_5
+ANTES,CEP (prefixo),cep_prefixo_cliente,96203,14886,1,11.0,3.17,18.71
+ANTES,CEP + cidade + UF,cep_prefixo_cliente+cidade_cliente+uf_cliente,96203,14926,1,11.0,3.21,18.75
+ANTES,CEP + data/hora exata da compra,cep_prefixo_cliente+data_compra,96203,95936,1,1.0,99.45,100.0
+ANTES,CEP + dia da compra,cep_prefixo_cliente+data_dia,96203,93707,1,1.0,94.95,99.98
+ANTES,cidade + dia da compra + categoria,cidade_cliente+data_dia+categoria_principal,96203,85320,1,1.0,81.82,96.7
+ANTES,customer_unique_id (identificador direto),cliente_id,96203,93096,1,1.0,93.87,99.88
+DEPOIS,UF,uf_cliente,96203,27,40,12310.0,0.0,0.0
+DEPOIS,UF + dia da compra (ainda no banco tratado),uf_cliente+data_dia,96203,10524,1,28.0,3.12,12.75
+DEPOIS,UF + mês/ano (como sai na exportação),uf_cliente+mes_ano,96203,533,1,790.0,0.01,0.12
+DEPOIS,UF + mês + dia da semana,uf_cliente+mes+dia_semana,96203,2112,1,174.0,0.18,1.28
+DEPOIS,UF + mês/ano + categoria + faixa de valor (REJEITADO p/ exportação),uf_cliente+mes_ano+categoria_principal+faixa_valor,96203,24960,1,9.0,13.39,34.19
+DEPOIS,UF + mês/ano + faixa de valor,uf_cliente+mes_ano+faixa_valor,96203,2613,1,201.0,0.39,2.29
+DEPOIS,região + mês/ano + faixa de valor,regiao_cliente+mes_ano+faixa_valor,96203,591,1,692.0,0.01,0.16
+DEPOIS,região + mês/ano + categoria + faixa de valor,regiao_cliente+mes_ano+categoria_principal+faixa_valor,96203,12035,1,28.0,4.53,15.16

@@ -1,0 +1,39 @@
+{
+  "modelo": {
+    "pr_auc": 0.084,
+    "roc_auc": 0.6786,
+    "f2": 0.2437,
+    "recall": 0.7614,
+    "precisao": 0.0655,
+    "acuracia": 0.5094,
+    "acuracia_balanceada": 0.6296,
+    "brier": 0.244,
+    "pct_sinalizados": 0.5137,
+    "taxa_base": 0.0442,
+    "vp": 1082,
+    "fp": 15435,
+    "fn": 339,
+    "vn": 15294
+  },
+  "dummy_prior": {
+    "pr_auc": 0.0442,
+    "roc_auc": 0.5,
+    "f2": 0.0,
+    "recall": 0.0,
+    "precisao": 0.0,
+    "acuracia": 0.9558,
+    "acuracia_balanceada": 0.5,
+    "brier": 0.0435,
+    "pct_sinalizados": 0.0,
+    "taxa_base": 0.0442,
+    "vp": 0,
+    "fp": 0,
+    "fn": 1421,
+    "vn": 30729
+  },
+  "n_teste": 32150,
+  "periodo_teste": [
+    "2018-04-01",
+    "2018-08-29"
+  ]
+}

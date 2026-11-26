@@ -1,0 +1,4 @@
+faixa,pedidos,atrasados,taxa_real,prob_media,pct_pedidos,pct_dos_atrasos,lift
+baixo,15633,339,0.0217,0.3181,0.4863,0.2386,0.4906
+medio,10316,565,0.0548,0.5316,0.3209,0.3976,1.2392
+alto,6201,517,0.0834,0.7398,0.1929,0.3638,1.8863

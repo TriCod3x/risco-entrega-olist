@@ -1,0 +1,29 @@
+armadilha,ocorrencias,tratamento
+pedidos com mais de uma avaliação,547,irrelevante para o alvo B; na junção bruta guardamos a avaliação mais recente (review_answer_timestamp) e no tratamento removemos tudo de order_reviews
+review_id repetido (mesma avaliação ligada a vários pedidos),1603,review_id não é chave; a chave usada é order_id. Tabela descartada no tratamento
+pedidos sem avaliação,768,não afeta B (o alvo vem das datas); seria perda de exemplos na variante A
+pedidos com status canceled,625,fora da população B (passo 1)
+pedidos com status unavailable,609,fora da população B (passo 1)
+pedidos em andamento (shipped/invoiced/processing/created/approved),1729,fora da população B: desfecho desconhecido (passo 1)
+aprovação nula,160,coluna não usada (decisão no momento da compra)
+envio à transportadora nulo,1783,coluna é vazamento; não usada
+entrega ao cliente nula,2965,sem alvo; removidos (passos 1 e 2)
+delivered sem data de entrega,8,removidos (passo 2)
+não entregue mas com data de entrega,6,removidos junto com o status (passo 1)
+envio à transportadora antes da compra,166,mantidos e sinalizados (passo 5a)
+entrega ao cliente antes do envio,23,mantidos e sinalizados (passo 5b)
+entrega ao cliente antes da compra,0,regra verificada: zero casos
+data estimada <= compra,0,regra verificada: zero casos
+pedidos sem itens,775,removidos (passo 3)
+pedidos sem pagamento,1,tipo e parcelas imputados no Pipeline
+produtos sem categoria,610,viram 'sem_categoria' (passo 9)
+categorias sem tradução,2,"['pc_gamer', 'portateis_cozinha_e_preparadores_de_alimentos']: tradução manual em config.TRADUCOES_FALTANTES; a feature usa o nome em português"
+produtos sem peso/dimensões,2,total do pedido fica nulo e é imputado pela mediana
+produtos com peso 0 g,4,peso vira nulo (passo 8)
+prefixos de CEP com mais de uma linha no geolocation,17972,lat/long não usados; centroide por UF pela mediana
+máximo de pares lat/long distintos para um mesmo prefixo,746,idem
+prefixos com mais de uma grafia de cidade (ex.: niteroi/niterói),8556,cidade não é usada (removida no passo 12)
+pontos do geolocation fora do Brasil,42,descartados do cálculo dos centroides
+pagamentos com parcelas = 0,2,parcelas -> 1 (passo 6)
+pagamentos com tipo not_defined,3,vira nulo (passo 7)
+clientes (customer_unique_id) com mais de um pedido,2997,"customer_id muda a cada pedido; a pessoa é o customer_unique_id, que é pseudonimizado"

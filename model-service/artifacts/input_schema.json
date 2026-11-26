@@ -1,0 +1,243 @@
+{
+  "titulo": "Pedido no momento da compra (formato original)",
+  "versao_modelo": "modelo-v1.0.0",
+  "observacao": "Mesmas regras de ml/quality_rules.py (na_api=True) e do AnaliseRequest no back-end.",
+  "campos": {
+    "data_compra": {
+      "tipo": "datetime",
+      "obrigatorio": true,
+      "formato": "YYYY-MM-DDTHH:MM:SS",
+      "regras": [
+        "não pode estar no futuro (TEM-02)"
+      ]
+    },
+    "data_estimada_entrega": {
+      "tipo": "date",
+      "obrigatorio": true,
+      "formato": "YYYY-MM-DD",
+      "regras": [
+        "posterior à data da compra (CON-01)",
+        "prazo entre 1 e 180 dias (CON-02)"
+      ]
+    },
+    "uf_cliente": {
+      "tipo": "string",
+      "obrigatorio": true,
+      "valores": [
+        "AC",
+        "AL",
+        "AM",
+        "AP",
+        "BA",
+        "CE",
+        "DF",
+        "ES",
+        "GO",
+        "MA",
+        "MG",
+        "MS",
+        "MT",
+        "PA",
+        "PB",
+        "PE",
+        "PI",
+        "PR",
+        "RJ",
+        "RN",
+        "RO",
+        "RR",
+        "RS",
+        "SC",
+        "SE",
+        "SP",
+        "TO"
+      ]
+    },
+    "uf_vendedor": {
+      "tipo": "string",
+      "obrigatorio": true,
+      "valores": [
+        "AC",
+        "AL",
+        "AM",
+        "AP",
+        "BA",
+        "CE",
+        "DF",
+        "ES",
+        "GO",
+        "MA",
+        "MG",
+        "MS",
+        "MT",
+        "PA",
+        "PB",
+        "PE",
+        "PI",
+        "PR",
+        "RJ",
+        "RN",
+        "RO",
+        "RR",
+        "RS",
+        "SC",
+        "SE",
+        "SP",
+        "TO"
+      ]
+    },
+    "categoria_principal": {
+      "tipo": "string",
+      "obrigatorio": true,
+      "valores": [
+        "agro_industria_e_comercio",
+        "alimentos",
+        "alimentos_bebidas",
+        "artes",
+        "artes_e_artesanato",
+        "artigos_de_festas",
+        "artigos_de_natal",
+        "audio",
+        "automotivo",
+        "bebes",
+        "bebidas",
+        "beleza_saude",
+        "brinquedos",
+        "cama_mesa_banho",
+        "casa_conforto",
+        "casa_conforto_2",
+        "casa_construcao",
+        "cds_dvds_musicais",
+        "cine_foto",
+        "climatizacao",
+        "consoles_games",
+        "construcao_ferramentas_construcao",
+        "construcao_ferramentas_ferramentas",
+        "construcao_ferramentas_iluminacao",
+        "construcao_ferramentas_jardim",
+        "construcao_ferramentas_seguranca",
+        "cool_stuff",
+        "dvds_blu_ray",
+        "eletrodomesticos",
+        "eletrodomesticos_2",
+        "eletronicos",
+        "eletroportateis",
+        "esporte_lazer",
+        "fashion_bolsas_e_acessorios",
+        "fashion_calcados",
+        "fashion_esporte",
+        "fashion_roupa_feminina",
+        "fashion_roupa_infanto_juvenil",
+        "fashion_roupa_masculina",
+        "fashion_underwear_e_moda_praia",
+        "ferramentas_jardim",
+        "flores",
+        "fraldas_higiene",
+        "industria_comercio_e_negocios",
+        "informatica_acessorios",
+        "instrumentos_musicais",
+        "la_cuisine",
+        "livros_importados",
+        "livros_interesse_geral",
+        "livros_tecnicos",
+        "malas_acessorios",
+        "market_place",
+        "moveis_colchao_e_estofado",
+        "moveis_cozinha_area_de_servico_jantar_e_jardim",
+        "moveis_decoracao",
+        "moveis_escritorio",
+        "moveis_quarto",
+        "moveis_sala",
+        "musica",
+        "papelaria",
+        "pc_gamer",
+        "pcs",
+        "perfumaria",
+        "pet_shop",
+        "portateis_casa_forno_e_cafe",
+        "portateis_cozinha_e_preparadores_de_alimentos",
+        "relogios_presentes",
+        "seguros_e_servicos",
+        "sem_categoria",
+        "sinalizacao_e_seguranca",
+        "tablets_impressao_imagem",
+        "telefonia",
+        "telefonia_fixa",
+        "utilidades_domesticas"
+      ]
+    },
+    "qtd_itens": {
+      "tipo": "integer",
+      "obrigatorio": true,
+      "min": 1,
+      "max": 50
+    },
+    "qtd_vendedores": {
+      "tipo": "integer",
+      "obrigatorio": true,
+      "min": 1,
+      "max": 50,
+      "regras": [
+        "<= qtd_itens (CON-03)"
+      ]
+    },
+    "valor_produtos": {
+      "tipo": "number",
+      "obrigatorio": true,
+      "min_exclusivo": 0,
+      "max": 50000.0
+    },
+    "valor_frete": {
+      "tipo": "number",
+      "obrigatorio": true,
+      "min": 0,
+      "max": 5000.0
+    },
+    "peso_total_g": {
+      "tipo": "number",
+      "obrigatorio": true,
+      "min_exclusivo": 0,
+      "max": 500000.0
+    },
+    "volume_total_cm3": {
+      "tipo": "number",
+      "obrigatorio": true,
+      "min_exclusivo": 0,
+      "max": 10000000.0
+    },
+    "tipo_pagamento": {
+      "tipo": "string",
+      "obrigatorio": true,
+      "valores": [
+        "credit_card",
+        "boleto",
+        "voucher",
+        "debit_card"
+      ]
+    },
+    "parcelas": {
+      "tipo": "integer",
+      "obrigatorio": true,
+      "min": 1,
+      "max": 24,
+      "regras": [
+        "> 1 somente se tipo_pagamento = credit_card (CON-04)"
+      ]
+    }
+  },
+  "exemplo": {
+    "data_compra": "2017-10-02T10:56:33",
+    "data_estimada_entrega": "2017-10-18",
+    "uf_cliente": "SP",
+    "uf_vendedor": "SP",
+    "categoria_principal": "utilidades_domesticas",
+    "qtd_itens": 1,
+    "qtd_vendedores": 1,
+    "valor_produtos": 29.99,
+    "valor_frete": 8.72,
+    "peso_total_g": 500.0,
+    "volume_total_cm3": 1976.0,
+    "tipo_pagamento": "voucher",
+    "parcelas": 1
+  }
+}

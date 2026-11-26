@@ -1,0 +1,27 @@
+# Dados (não versionados: licença CC BY-NC-SA e minimização) -----------------
+data/raw/
+data/processed/
+*.parquet
+
+# Segredos -------------------------------------------------------------------
+.env
+*.env.local
+
+# Python ---------------------------------------------------------------------
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Java / Node ----------------------------------------------------------------
+backend/target/
+frontend/node_modules/
+frontend/dist/
+
+# IDE / SO -------------------------------------------------------------------
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
