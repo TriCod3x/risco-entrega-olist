@@ -226,20 +226,7 @@ Cada integrante é dono de uma área e também contribuiu em outra, para que tod
 | **Nicolas** | Back-end: entidades, Flyway, JWT/segurança | notebook 02 (governança e k-anonimato), avaliação do modelo, telas de gestão |
 | **João** | model-service (FastAPI) e front-end | explicabilidade/SHAP, revisão humana, auditoria e relatórios no back-end, Docker |
 
-## 9. Uso de IA generativa (declaração)
 
-Usamos o **Claude Code (Anthropic)** como assistente de programação durante todo o trabalho, para:
-- propor a estrutura do repositório e o plano por fases;
-- escrever código: pipeline de dados, regras de qualidade, treino e avaliação, model-service, back-end, front-end e Docker;
-- redigir os rascunhos da documentação (governança, model card, API, este README, guia da entrevista).
-
-O que fizemos e garantimos:
-- **Revisamos todo o código e o texto**, rodamos os scripts, notebooks e testes, e conferimos os resultados.
-- **Todos os números** da documentação vêm do código executado nos dados reais (`reports/`), não de estimativa da IA.
-- **As decisões foram discutidas e aprovadas pelo grupo**, entre elas: variante B, divisão temporal, métrica, remoção do
-  mês após a validação temporal, faixas por capacidade, mascaramento da exportação e o 404 para registros de outros
-  operadores. Todos os integrantes estudaram o sistema inteiro para a entrevista.
-- **Os commits foram feitos por cada integrante**, para a sua parte.
 
 ## 10. Referências e terceiros
 
