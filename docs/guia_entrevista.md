@@ -273,7 +273,7 @@ Autenticação, autorização e regras de negócio são critérios avaliados no 
 Supabase é só o PostgreSQL hospedado.
 
 **45. Como testaram?**
-24 testes no back-end:
+26 testes no back-end:
 - integração com MockMvc + H2: sucesso, 400, 401, 403, 404, 409, 422, 503, histórico, soft delete, revisão e exportação;
 - unitários com Mockito.
 

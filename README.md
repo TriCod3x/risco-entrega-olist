@@ -139,7 +139,7 @@ Resumo; o documento completo é [docs/governanca.md](docs/governanca.md).
 ## 7. Como executar
 
 ### 7.1 Pré-requisitos
-Python 3.11+ · Java 21 (o Maven vem pelo `mvnw`) · Node 20+ · Docker Desktop (opcional, para o `docker compose`).
+Python 3.12+ · Java 21 (o Maven vem pelo `mvnw`) · Node 20+ · Docker Desktop (opcional, para o `docker compose`).
 
 ### 7.2 Variáveis de ambiente
 ```bash
@@ -199,7 +199,7 @@ Front-end em <http://localhost:8081> · Swagger em <http://localhost:8080/swagge
 
 ### 7.7 Testes
 ```bash
-cd backend && ./mvnw test              # 24 testes: MockMvc + H2 (nunca o Supabase) e Mockito
+cd backend && ./mvnw test              # 26 testes: MockMvc + H2 (nunca o Supabase) e Mockito
 cd model-service && python -m pytest   # 24 testes
 cd frontend && npm run build           # checagem de tipos + build
 ```

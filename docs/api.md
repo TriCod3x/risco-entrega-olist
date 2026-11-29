@@ -136,7 +136,7 @@ repete as principais regras como `CHECK` (terceira barreira), e o model-service 
 | Extra | Como |
 |---|---|
 | 11 Paginação e filtros | `page`, `size`, `sort` + filtros por período, usuário, faixa e "com revisão" (Specifications JPA) |
-| 17 Testes | 24 testes: integração MockMvc+H2 (sucesso, 400, 401, 403, 404, 409, 422, 503, histórico, soft delete, revisão, CSV, Swagger) e unitários (DTO e `RevisaoService` com Mockito) |
+| 17 Testes | 26 testes: integração MockMvc+H2 (sucesso, 400, 401, 403, 404, 409, 422, 503, histórico, soft delete, revisão, CSV, Swagger) e unitários (DTO e `RevisaoService` com Mockito) |
 | 14 Soft delete | `registro_analise.excluido_em`; usuários são desativados, nunca apagados |
 | 13 Auditoria | `log_auditoria`: login (ok/falha), criar/atualizar/excluir análise, predição, revisão, exportação, gestão de usuários e acessos negados |
 | 15 Dashboard | total, por faixa, %, por usuário, evolução diária, revisões em aberto/atrasadas |

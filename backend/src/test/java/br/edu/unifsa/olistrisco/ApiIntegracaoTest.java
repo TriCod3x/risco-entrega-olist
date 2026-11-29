@@ -203,6 +203,22 @@ class ApiIntegracaoTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalElementos", greaterThan(0)));
     }
 
+    @Test
+    @DisplayName("GET /api/usuarios: operador recebe 403; gestor recebe 200")
+    void listarUsuariosSoGestor() throws Exception {
+        mvc.perform(com(get("/api/usuarios"), operador())).andExpect(status().isForbidden());
+        mvc.perform(com(get("/api/usuarios"), gestor())).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("operador não consulta a predição criada por outro operador (404); o dono e o gestor consultam (200)")
+    void predicaoDeOutroOperador() throws Exception {
+        long pred = criarAnalise(operador()).get("ultimaPredicao").get("id").asLong();
+        mvc.perform(com(get("/api/predicoes/" + pred), outro())).andExpect(status().isNotFound());
+        mvc.perform(com(get("/api/predicoes/" + pred), operador())).andExpect(status().isOk());
+        mvc.perform(com(get("/api/predicoes/" + pred), gestor())).andExpect(status().isOk());
+    }
+
     // ------------------------------------------------------------------------- histórico e CRUD
     @Test
     @DisplayName("atualizar cria NOVA predição; a antiga continua no histórico")
