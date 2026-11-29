@@ -25,3 +25,7 @@ frontend/dist/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Fora do escopo do trabalho -------------------------------------------------
+Claude outputs/
+*.tsbuildinfo

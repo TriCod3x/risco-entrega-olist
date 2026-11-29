@@ -227,6 +227,12 @@ Cada integrante é dono de uma área e também contribuiu em outra, para que tod
 | **João** | model-service (FastAPI) e front-end | explicabilidade/SHAP, revisão humana, auditoria e relatórios no back-end, Docker |
 
 
+## 9. Uso de IA generativa
+
+- **Ferramenta:** usamos o Claude (Anthropic), incluindo o Claude Code, como apoio ao desenvolvimento: escrita e revisão de código (back-end, model-service e front-end), testes automatizados e redação da documentação.
+- **Decisões do grupo:** o alvo (pedido entregue depois da data prometida), a divisão temporal treino/teste, as métricas (PR-AUC e F2), o limiar, as faixas de risco e as escolhas de LGPD (minimização, pseudonimização, k-anonimato, revisão humana, perfis de acesso) foram decididos e validados por nós, com apoio da ferramenta.
+- **Revisão:** revisamos o código e a documentação e nos preparamos para explicar o sistema (docs/guia_entrevista.md).
+- **Origem dos números:** os valores citados na documentação são produzidos pelo código executado sobre os dados reais e estão em reports/; não foram digitados manualmente.
 
 ## 10. Referências e terceiros
 
