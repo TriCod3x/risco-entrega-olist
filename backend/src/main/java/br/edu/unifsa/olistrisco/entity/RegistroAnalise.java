@@ -1,6 +1,8 @@
 package br.edu.unifsa.olistrisco.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -36,11 +38,13 @@ public class RegistroAnalise {
     private LocalDate dataEstimadaEntrega;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "uf_cliente", nullable = false, length = 2, columnDefinition = "char(2)")
+    @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(name = "uf_cliente", nullable = false, length = 2)
     private Uf ufCliente;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "uf_vendedor", nullable = false, length = 2, columnDefinition = "char(2)")
+    @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(name = "uf_vendedor", nullable = false, length = 2)
     private Uf ufVendedor;
 
     @Column(name = "categoria_principal", nullable = false, length = 80)
