@@ -278,6 +278,7 @@ Supabase é só o PostgreSQL hospedado.
 - unitários com Mockito.
 
 O model-service é simulado; nenhum teste usa o Supabase. O model-service tem mais 24 testes em pytest.
+Testes em H2 não substituem a subida contra o PostgreSQL real; ver pergunta 48.
 
 **46. O que fica em cache e por quê?**
 Só os metadados e o schema do modelo (Caffeine, 10 min), que mudam apenas quando um modelo novo é implantado. As
@@ -285,3 +286,6 @@ predições nunca vão para o cache: cada execução precisa gerar uma linha nov
 
 **47. O que acontece se o model-service cair?**
 O back-end devolve **503** e nada é salvo: a criação do registro e a predição estão na mesma transação.
+
+**48. Os testes rodam em H2. Como garantem que funciona no PostgreSQL de verdade?**
+Os testes de integração usam H2 por serem rápidos e independentes de rede, mas H2 é mais permissivo. Ao subir o sistema contra o Supabase (PostgreSQL 17), o `ddl-auto=validate` do Hibernate recusou o schema: as colunas `uf_cliente` e `uf_vendedor` são `CHAR(2)` na migration e a entidade esperava `VARCHAR`. Corrigimos na entidade `RegistroAnalise` com `@JdbcTypeCode(SqlTypes.CHAR)`, sem alterar a migration já aplicada (mudar quebraria o checksum do Flyway). Lição: Flyway versionado + validação de schema pegam divergências que o H2 esconde. Por isso a subida real contra o Postgres faz parte da verificação antes da entrega.
