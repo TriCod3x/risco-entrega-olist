@@ -22,7 +22,7 @@ services:
       MODEL_SERVICE_URL: http://model-service:8000
       CORS_ORIGENS: ${CORS_ORIGENS:-http://localhost:8081}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"                 # Swagger só nesta máquina; o navegador usa o nginx (8081)
     depends_on:
       model-service:
         condition: service_healthy
@@ -42,7 +42,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-olist_risco}
       POSTGRES_USER: ${POSTGRES_USER:-olist}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}   # obrigatória só com --profile local (a imagem recusa senha vazia)
     ports:
       - "5432:5432"
     volumes:

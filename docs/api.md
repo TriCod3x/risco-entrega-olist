@@ -31,7 +31,7 @@ log_auditoria (append-only)     refresh_token (hash SHA-256)
 | `usuario` | operador ou gestor | e-mail único (409 se repetir); `senha_hash` BCrypt; `ativo` |
 | `registro_analise` | os dados do pedido (13 campos do modelo) | FK para o responsável; `CHECK`s com as regras de qualidade; `excluido_em` (soft delete) |
 | `predicao` | **histórico imutável** | nova linha a cada execução; guarda probabilidade, classe, faixa, mensagem, fatores (JSON), **a entrada exata enviada ao modelo** (JSON), versão do modelo e data/hora |
-| `solicitacao_revisao` | revisão humana (LGPD art. 20) | status PENDENTE → EM_ANALISE → CONCLUIDA; prazo de 15 dias; revisor ≠ solicitante |
+| `solicitacao_revisao` | revisão humana (LGPD art. 20) | status PENDENTE → EM_ANALISE → CONCLUIDA; prazo de 15 dias; revisor ≠ solicitante e ≠ autor da análise |
 | `log_auditoria` | quem fez o quê | append-only; e-mail mascarado |
 | `refresh_token` | renovação de sessão | só o hash; rotação a cada uso |
 
@@ -60,7 +60,7 @@ que alguém troque OPERADOR por GESTOR no token.
 | `/api/auditoria`, `/api/dashboard`, `/api/exportacao`, `/api/usuarios` só GESTOR | `SecurityConfig` **e** `@PreAuthorize` no `GestaoController` |
 | Decidir revisão só GESTOR | `@PreAuthorize("hasRole('GESTOR')")` |
 | OPERADOR só vê os próprios registros e predições | serviços (`carregarVisivel`, filtros nas consultas). Registro alheio → **404** (não revelamos que existe) |
-| Revisor ≠ solicitante | `RevisaoService` → **422** |
+| Revisor ≠ solicitante e ≠ quem fez a análise ou executou a predição | `RevisaoService` → **422** |
 
 ## Endpoints
 
@@ -101,8 +101,10 @@ que alguém troque OPERADOR por GESTOR no token.
 - **401** sem token ou credencial errada
 - **403** papel insuficiente
 - **404** não existe ou não é visível
+- **406** formato pedido no `Accept` não disponível
 - **409** conflito (e-mail repetido, revisão já em aberto ou concluída)
-- **422** regra de negócio (categoria fora do catálogo, revisor = solicitante, desativar a si mesmo)
+- **415** `Content-Type` que não é JSON
+- **422** regra de negócio (categoria fora do catálogo, revisor = solicitante ou autor da análise, desativar a si mesmo)
 - **429** rate limit
 - **503** modelo indisponível
 
@@ -136,12 +138,12 @@ repete as principais regras como `CHECK` (terceira barreira), e o model-service 
 | Extra | Como |
 |---|---|
 | 11 Paginação e filtros | `page`, `size`, `sort` + filtros por período, usuário, faixa e "com revisão" (Specifications JPA) |
-| 17 Testes | 26 testes: integração MockMvc+H2 (sucesso, 400, 401, 403, 404, 409, 422, 503, histórico, soft delete, revisão, CSV, Swagger) e unitários (DTO e `RevisaoService` com Mockito) |
+| 17 Testes | 29 testes: integração MockMvc+H2 (sucesso, 400, 401, 403, 404, 406, 409, 415, 422, 503, histórico, soft delete, revisão, CSV, Swagger) e unitários (DTO e `RevisaoService` com Mockito) |
 | 14 Soft delete | `registro_analise.excluido_em`; usuários são desativados, nunca apagados |
 | 13 Auditoria | `log_auditoria`: login (ok/falha), criar/atualizar/excluir análise, predição, revisão, exportação, gestão de usuários e acessos negados |
 | 15 Dashboard | total, por faixa, %, por usuário, evolução diária, revisões em aberto/atrasadas |
 | 12 Refresh token | rotativo, guardado como hash, revogado em logout, troca de senha e desativação |
 | 20 Gestão de usuários | CRUD de usuários para o gestor (com proteção contra desativar a si mesmo) |
 | 16 Exportação CSV | mascarada: região, mês/ano, faixa de valor, e-mail mascarado, sem IDs nem categoria |
-| 18 Rate limiting | 10 logins/min por IP; 60 escritas/min por usuário → 429 |
+| 18 Rate limiting | 10 logins/min por IP (atrás do nginx, o IP vem do `X-Forwarded-For`, que o nginx sobrescreve); 60 escritas/min por usuário → 429 |
 | 19 Cache | Caffeine, 10 min, **só** `model-info` e `input-schema` (mudam apenas em novo deploy do modelo). Predições nunca são cacheadas: cada uma é um registro novo e pessoal |

@@ -16,7 +16,7 @@ Cada integrante apresenta uma parte (todos aparecem e falam).
 | 3:45–4:30 | João | `notebooks/04` (SHAP) | Permutation importance (prazo e UF dominam). SHAP local. A explicação da API coincide com o SHAP em 93% dos casos. |
 | 4:30–7:00 | João | Front-end | **Login como operador** → Nova análise (selects vindos do modelo; mostrar um erro de validação: parcelas no boleto) → enviar → **resultado**: "Alto risco de atraso…", 3 fatores, aviso de apoio à decisão → **Solicitar revisão humana** → Minhas análises. Abrir "Sobre o modelo" e "Privacidade" (páginas públicas). |
 | 7:00–8:45 | Nicolas | Front-end (gestor) + Swagger | **Login como gestor** → Revisões: decidir a revisão (alterar a faixa com justificativa) → **Auditoria**: filtros por período, usuário e faixa, a coluna de revisão, o log de acessos (login falho, acesso negado) e a **exportação CSV mascarada** → Dashboard. No Swagger: cadeado, `POST /api/auth/login`, e um **403** com o token de operador em `/api/auditoria`. |
-| 8:45–9:40 | Nicolas | Código (rápido) | Camadas do Spring; histórico **imutável** em 3 níveis (sem endpoint, `@Immutable`, trigger no Postgres); operador vê registro de outro → 404; `./mvnw test`: 26 testes passando. |
+| 8:45–9:40 | Nicolas | Código (rápido) | Camadas do Spring; histórico **imutável** em 3 níveis (sem endpoint, `@Immutable`, trigger no Postgres); operador vê registro de outro → 404; `./mvnw test`: 29 testes passando. |
 | 9:40–10:00 | Italo | README §5 e §9 | Limitações (sinal fraco na compra, escore não calibrado, monitorar e retreinar) e a declaração de uso de IA generativa. Encerramento. |
 
 **Dicas:**

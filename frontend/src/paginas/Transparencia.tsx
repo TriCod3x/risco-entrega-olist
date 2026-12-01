@@ -100,6 +100,7 @@ export function Transparencia() {
           <ul>
             <li>O <strong>escore</strong> serve para ordenar pedidos; ele não é a chance exata de atraso.</li>
             <li>Eventos depois da compra (greves, transportadora, picos de venda) o modelo não vê.</li>
+            <li>O desempenho muda de um mês para outro: em agosto/2018, último mês da avaliação, ele não foi melhor que o acaso. Precisa ser monitorado e retreinado.</li>
             <li>Rotas longas (Norte e Nordeste) são sinalizadas com mais frequência, inclusive quando chegam no prazo.</li>
             <li>Treinado com dados de 2017–2018 de um marketplace. Em outros contextos, precisa ser retreinado e reavaliado.</li>
           </ul>

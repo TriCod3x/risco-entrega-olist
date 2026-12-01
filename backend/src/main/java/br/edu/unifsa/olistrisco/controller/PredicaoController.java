@@ -56,6 +56,7 @@ public class PredicaoController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Buscar predição por id")
+    @ApiResponse(responseCode = "200", description = "Encontrada")
     @ApiResponse(responseCode = "404", description = "Não existe ou não é visível para este usuário",
             content = @Content(schema = @Schema(implementation = ErroResponse.class)))
     public PredicaoResponse buscar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado u) {

@@ -5,7 +5,7 @@ Uso:  python ml/evaluate.py      (depois de train.py)
 É o ÚNICO lugar em que o teste é usado. Nada aqui muda o modelo, o limiar ou as faixas:
 eles foram escolhidos no treino. Saídas:
   reports/metricas_teste.json, reports/faixas_teste.csv, reports/importancia_permutacao.csv,
-  reports/analise_erros.csv, reports/exemplos_explicacao.json, reports/figuras/modelo_*.png
+  reports/desempenho_mensal_teste.csv, reports/analise_erros.csv, reports/exemplos_explicacao.json, reports/figuras/modelo_*.png
   model-service/artifacts/metadata.json (campo metricas_teste)
   docs/model_card.md (gerado a partir dos números)
 """
@@ -29,6 +29,9 @@ import config as C  # noqa: E402
 import explicacao as E  # noqa: E402
 import graficos as G  # noqa: E402
 from train import BETA, carregar, dividir, faixa_de, xy  # noqa: E402
+
+# Lift mensal mínimo para manter o modelo em uso: um pouco abaixo do pior bloco da validação temporal (treino).
+LIFT_MINIMO = 1.4
 
 NOMES_ENTRADA = {
     "data_compra": "data da compra (entra no prazo prometido)", "data_estimada_entrega": "data prometida (entra no prazo prometido)",
@@ -99,6 +102,17 @@ def main() -> None:
     fx["lift"] = fx["taxa_real"] / tf["y"].mean()
     fx.round(4).to_csv(C.REPORTS / "faixas_teste.csv")
     print(fx.round(3).to_string())
+
+    # ------------------------------------------------------------------ desempenho mês a mês
+    # O lift (PR-AUC / taxa base do mês) mostra se o modelo AINDA ordena o risco em cada mês.
+    tf["mes"] = teste["data_compra"].dt.to_period("M").astype(str).to_numpy()
+    tf["prazo"] = ((pd.to_datetime(teste["data_estimada_entrega"]) - teste["data_compra"]).dt.total_seconds() / 86400).to_numpy()
+    mensal = pd.DataFrame([{"mes": mes, "pedidos": len(g), "taxa_atraso": g["y"].mean(),
+                            "lift_pr_auc": average_precision_score(g["y"], g["p"]) / g["y"].mean(),
+                            "pct_faixa_alta": (g["p"] >= alto).mean(), "prazo_mediano_dias": g["prazo"].median()}
+                           for mes, g in tf.groupby("mes")])
+    mensal.round(4).to_csv(C.REPORTS / "desempenho_mensal_teste.csv", index=False)
+    print(mensal.round(3).to_string(index=False))
 
     # ------------------------------------------------------------------ curva PR
     oof = pd.read_parquet(C.DATA_PROCESSED / "validacao_temporal_pred.parquet")
@@ -171,7 +185,7 @@ def main() -> None:
     meta["metricas_teste_dummy"] = res["dummy_prior"]
     meta["faixas_teste"] = json.loads(fx.round(4).reset_index().to_json(orient="records"))
     meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
-    escrever_model_card(meta, res, fx, imp, erros)
+    escrever_model_card(meta, res, fx, imp, erros, mensal, oof)
     print("ok — model card em docs/model_card.md")
 
 
@@ -183,7 +197,7 @@ def _n(v, casas=3):
     return f"{v:.{casas}f}".replace(".", ",")
 
 
-def escrever_model_card(meta, res, fx, imp, erros) -> None:
+def escrever_model_card(meta, res, fx, imp, erros, mensal, oof) -> None:
     m, dm = res["modelo"], res["dummy_prior"]
     comp = pd.read_csv(C.REPORTS / "comparacao_modelos.csv")
     linhas_comp = "\n".join(
@@ -202,6 +216,18 @@ def escrever_model_card(meta, res, fx, imp, erros) -> None:
     reg = erros[erros["dimensao"] == "regiao_cliente"].sort_values("taxa_atraso", ascending=False)
     linhas_reg = "\n".join(f"| {r.grupo} | {r.n} | {_pct(r.taxa_atraso)} | {_pct(r.recall)} | {_pct(r.taxa_falso_positivo)} |"
                            for r in reg.itertuples())
+    linhas_mes = "\n".join(
+        f"| {r.mes} | {r.pedidos} | {_pct(r.taxa_atraso)} | {_n(r.lift_pr_auc, 2)} | {_pct(r.pct_faixa_alta)} | {_n(r.prazo_mediano_dias, 1)} |"
+        for r in mensal.itertuples())
+    pior_mes = mensal.sort_values("lift_pr_auc").iloc[0]
+    if pior_mes.lift_pr_auc <= 1:
+        texto_pior = "nele o modelo **não ordenou** o risco melhor que o acaso"
+    else:
+        texto_pior = "ainda acima do acaso"
+    pior_bloco = min(average_precision_score(g["y"], g["p_val"]) / g["y"].mean() for _, g in oof.groupby("bloco"))
+    abaixo = mensal[mensal["lift_pr_auc"] < LIFT_MINIMO]["mes"].tolist()
+    texto_alerta = ("o alerta teria disparado no teste em: **" + ", ".join(abaixo) + "**. Antes de um uso real, o modelo\n  precisaria "
+                    "ser retreinado com dados mais recentes" if abaixo else "nenhum mês do teste dispararia o alerta")
     b = meta["busca_hiperparametros"]
     gb = comp.set_index("modelo")
     gb_bal, gb_sem = gb.loc["Gradient Boosting"], gb.loc["Gradient Boosting (sem balancear)"]
@@ -385,6 +411,19 @@ lift mostra quantas vezes a taxa de atraso da faixa supera a média.
   volume do mês). O modelo **ordena** risco; ele não garante quem vai atrasar, e a maioria dos sinalizados chega no prazo.
 - **Mudança no tempo:** a taxa de atraso varia de ~1% a ~19% por mês. O teste tem {_pct(m['taxa_base'])} de
   atrasos contra {_pct(meta['taxa_atraso_treino'])} no treino, por isso a precisão real depende do mês. É preciso **monitorar e retreinar**.
+- **O desempenho varia muito entre os meses do teste.** O lift de {_n(m['pr_auc'] / m['taxa_base'], 1)} é do período inteiro. Mês a mês
+  (`reports/desempenho_mensal_teste.csv`):
+
+| Mês | Pedidos | Taxa de atraso | Lift da PR-AUC | % na faixa alta | Prazo prometido mediano (dias) |
+|---|---|---|---|---|---|
+{linhas_mes}
+
+  O pior mês é {pior_mes.mes}, com lift {_n(pior_mes.lift_pr_auc, 2)} (1,0 = acaso): {texto_pior}.
+  O prazo prometido mediano também mudou bastante entre os meses, e o prazo é o atributo mais importante do modelo
+  (seção 8). É uma hipótese coerente para a variação, não uma causa comprovada.
+- **A faixa alta passou dos 10% planejados:** foram {_pct(fx.loc['alto', 'pct_pedidos'])} no teste. O corte é um **valor fixo de escore**
+  escolhido na validação; quando a distribuição dos escores muda, a parcela de pedidos acima dele também muda. Em uso real,
+  o corte deve ser recalculado periodicamente pelo percentil 90 dos escores recentes. Não ajustamos com o teste para não contaminá-lo.
 - **Desempenho por região do cliente** (teste, no limiar):
 
 | Região | Pedidos | Taxa real | Recall | Taxa de falso positivo |
@@ -406,8 +445,10 @@ lift mostra quantas vezes a taxa de atraso da faixa supera a média.
 - **População:** treinado só com pedidos entregues. Pedidos que serão cancelados também recebem escore.
 
 ## 10. Versão e manutenção
-- Retreinar quando: a taxa de atraso real se afastar da faixa histórica, a PR-AUC mensal cair abaixo de 2× a taxa
-  base do mês, ou mudar a política de prazos.
+- Retreinar quando: a taxa de atraso real se afastar da faixa histórica, o lift mensal da PR-AUC cair abaixo de
+  {_n(LIFT_MINIMO, 1)} (o pior bloco da validação temporal teve {_n(pior_bloco, 2)}), ou mudar a política de prazos. Esse mínimo é um critério de
+  operação, definido depois da análise do teste: não mudou o modelo, o limiar nem as faixas.
+- Por esse critério, {texto_alerta}.
 - Toda predição grava `versao_modelo`. A linhagem completa está em `docs/linhagem.md`.
 - Bibliotecas: {meta['versoes_bibliotecas']}.
 """

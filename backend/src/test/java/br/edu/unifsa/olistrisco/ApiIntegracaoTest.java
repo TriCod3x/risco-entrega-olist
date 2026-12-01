@@ -163,6 +163,28 @@ class ApiIntegracaoTest {
     }
 
     @Test
+    @DisplayName("mais de 2 casas decimais -> 400 (antes virava 0,00 no banco e dava 500)")
+    void casasDecimais() throws Exception {
+        String t = operador();
+        for (String campo : List.of("valorProdutos", "valorFrete", "pesoTotalG", "volumeTotalCm3")) {
+            mvc.perform(com(post("/api/analises"), t).content(PEDIDO.replaceAll(campo + "\":[0-9.]+", campo + "\":0.001")))
+                    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campos[0].campo").value(campo));
+        }
+    }
+
+    @Test
+    @DisplayName("erro do cliente nunca vira 500: sort inexistente 400, Content-Type errado 415, Accept errado 406")
+    void errosDoCliente() throws Exception {
+        String t = operador();
+        mvc.perform(com(get("/api/analises").param("sort", "naoExiste"), t))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campos[0].campo").value("sort"));
+        mvc.perform(post("/api/analises").header("Authorization", "Bearer " + t).contentType(MediaType.TEXT_PLAIN).content("x"))
+                .andExpect(status().isUnsupportedMediaType()).andExpect(jsonPath("$.status").value(415));
+        mvc.perform(com(get("/api/analises"), t).accept(MediaType.APPLICATION_XML))
+                .andExpect(status().isNotAcceptable()).andExpect(jsonPath("$.status").value(406));
+    }
+
+    @Test
     @DisplayName("categoria fora do catálogo do modelo -> 422 (ACU-09)")
     void categoriaInvalida() throws Exception {
         mvc.perform(com(post("/api/analises"), operador()).content(PEDIDO.replace("cama_mesa_banho", "nao_existe")))
@@ -287,7 +309,11 @@ class ApiIntegracaoTest {
     void swagger() throws Exception {
         mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"))
-                .andExpect(jsonPath("$.paths['/api/analises'].post").exists());
+                .andExpect(jsonPath("$.paths['/api/analises'].post").exists())
+                .andExpect(jsonPath("$.paths['/api/auditoria'].get.responses['200']").exists())
+                .andExpect(jsonPath("$.paths['/api/auditoria'].get.responses['403'].content['application/json'].schema['$ref']").value("#/components/schemas/ErroResponse"))
+                .andExpect(jsonPath("$.paths['/api/analises/{id}'].get.responses['404']").exists())
+                .andExpect(jsonPath("$.paths['/api/auth/login'].post.responses['403']").doesNotExist());
     }
 
     // ------------------------------------------------------------------------- gestão

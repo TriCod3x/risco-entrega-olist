@@ -66,6 +66,18 @@ class RevisaoServiceTest {
     }
 
     @Test
+    void revisorNaoPodeSerQuemFezAAnalise() {
+        Usuario autor = new Usuario("Gestor", "g@x", "hash", Papel.GESTOR);
+        ReflectionTestUtils.setField(autor, "id", gestor.id());
+        SolicitacaoRevisao s = revisaoPedidaPor(99L);
+        Predicao p = s.getPredicao();
+        when(p.getUsuario()).thenReturn(autor);
+        when(repo.findById(5L)).thenReturn(Optional.of(s));
+        assertThatThrownBy(() -> service.decidir(5L, new RevisaoDecisaoRequest(StatusRevisao.EM_ANALISE, null, null, null), gestor))
+                .isInstanceOf(ApiException.RegraNegocio.class).hasMessageContaining("quem fez a análise");
+    }
+
+    @Test
     void revisaoConcluidaNaoPodeMudar() {
         SolicitacaoRevisao s = revisaoPedidaPor(99L);
         s.setStatus(StatusRevisao.CONCLUIDA);

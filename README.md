@@ -110,6 +110,9 @@ dominam) e comparada com SHAP. Cada predição traz os 3 principais fatores em l
 - O escore não é uma probabilidade calibrada. O `class_weight` infla a escala, então a interface mostra a **faixa** e chama
   o número de "escore".
 - A taxa de atraso varia muito por mês (de ~1% a ~19%). É preciso monitorar e retreinar.
+- O ganho de ~2× é a média do teste. Mês a mês o lift vai de 6,6 (jun/2018) a 0,95 (ago/2018), quando o modelo não ordenou
+  melhor que o acaso ([model card, seção 9](docs/model_card.md), `reports/desempenho_mensal_teste.csv`).
+- A faixa alta foi pensada para 10% dos pedidos, mas reuniu 19,3% no teste: o corte fixo precisa ser recalculado em uso real.
 - Rotas longas (Norte e Nordeste) recebem mais falsos positivos. O fator é logístico e é monitorado
   (`reports/analise_erros.csv`).
 - O modelo foi treinado só com pedidos entregues, de um marketplace, em 2017–2018.
@@ -199,7 +202,7 @@ Front-end em <http://localhost:8081> · Swagger em <http://localhost:8080/swagge
 
 ### 7.7 Testes
 ```bash
-cd backend && ./mvnw test              # 26 testes: MockMvc + H2 (nunca o Supabase) e Mockito
+cd backend && ./mvnw test              # 29 testes: MockMvc + H2 (nunca o Supabase) e Mockito
 cd model-service && python -m pytest   # 24 testes
 cd frontend && npm run build           # checagem de tipos + build
 ```
@@ -229,8 +232,11 @@ Cada integrante é dono de uma área e também contribuiu em outra, para que tod
 
 ## 9. Uso de IA generativa
 
+Declaração conforme a Resolução nº 005/2026 (CONSUP) da UNIFSA.
+
 - **Ferramenta:** usamos o Claude (Anthropic), incluindo o Claude Code, como apoio ao desenvolvimento: escrita e revisão de código (back-end, model-service e front-end), testes automatizados e redação da documentação.
 - **Decisões do grupo:** o alvo (pedido entregue depois da data prometida), a divisão temporal treino/teste, as métricas (PR-AUC e F2), o limiar, as faixas de risco e as escolhas de LGPD (minimização, pseudonimização, k-anonimato, revisão humana, perfis de acesso) foram decididos e validados por nós, com apoio da ferramenta.
+- **Auditoria final:** usamos o Claude Code também para conferir o projeto contra o enunciado e corrigir o que faltava (tratamento de erros da API, IP na auditoria, regra do revisor, documentação no Swagger e análise mensal do teste).
 - **Revisão:** revisamos o código e a documentação e nos preparamos para explicar o sistema (docs/guia_entrevista.md).
 - **Origem dos números:** os valores citados na documentação são produzidos pelo código executado sobre os dados reais e estão em reports/; não foram digitados manualmente.
 
