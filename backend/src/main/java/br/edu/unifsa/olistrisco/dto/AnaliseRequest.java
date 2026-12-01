@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 /**
  * Dados do pedido no momento da compra. As anotações são as MESMAS regras de qualidade de
  * ml/quality_rules.py (docs/governanca.md, seção 7.1) — o ID da regra está em cada comentário.
+ * @Digits: o banco guarda 2 casas decimais; sem ele, 0.001 passaria aqui e viraria 0.00 no banco.
  * A regra ACU-09 (categoria no catálogo) depende da lista do modelo e é checada no serviço (422).
  */
 @Schema(description = "Pedido a ser analisado (formato original do modelo)")
@@ -44,15 +45,19 @@ public record AnaliseRequest(
         @Schema(example = "1") @NotNull @Min(1) @Max(50) Integer qtdVendedores,        // ACU-10
 
         @Schema(description = "Soma dos preços (R$)", example = "89.90")
+        @Digits(integer = 10, fraction = 2, message = "use no máximo 2 casas decimais")
         @NotNull @Positive @DecimalMax("50000") BigDecimal valorProdutos,  // ACU-01, ACU-11
 
         @Schema(description = "Soma dos fretes (R$)", example = "22.50")
+        @Digits(integer = 10, fraction = 2, message = "use no máximo 2 casas decimais")
         @NotNull @PositiveOrZero @DecimalMax("5000") BigDecimal valorFrete, // ACU-02, ACU-11
 
         @Schema(description = "Peso total (g)", example = "1200")
+        @Digits(integer = 10, fraction = 2, message = "use no máximo 2 casas decimais")
         @NotNull @Positive @DecimalMax("500000") BigDecimal pesoTotalG,    // ACU-06, ACU-11
 
         @Schema(description = "Volume total (cm³)", example = "8000")
+        @Digits(integer = 12, fraction = 2, message = "use no máximo 2 casas decimais")
         @NotNull @Positive @DecimalMax("10000000") BigDecimal volumeTotalCm3, // ACU-07, ACU-11
 
         @Schema(description = "Meio de pagamento principal", example = "credit_card")

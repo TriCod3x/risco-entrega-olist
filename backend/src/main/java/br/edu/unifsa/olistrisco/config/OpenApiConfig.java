@@ -2,10 +2,17 @@ package br.edu.unifsa.olistrisco.config;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.info.License;
+import io.swagger.v3.oas.models.media.Content;
+import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -40,5 +47,39 @@ public class OpenApiConfig {
                         .type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")
                         .description("accessToken obtido em POST /api/auth/login")))
                 .addSecurityItem(new SecurityRequirement().addList(BEARER));
+    }
+
+    /**
+     * Documenta em um lugar só os erros que valem para toda rota protegida (401, 403, 404, 429), para
+     * não repetir as mesmas anotações em cada método. Todo erro usa o corpo padrão ErroResponse.
+     */
+    @Bean
+    public OpenApiCustomizer errosPadrao() {
+        return api -> api.getPaths().forEach((rota, item) -> item.readOperationsMap().forEach((metodo, op) -> {
+            boolean publica = op.getSecurity() != null && op.getSecurity().isEmpty();
+            if (!publica) {
+                incluir(op, "401", "Sem token válido");
+                if (soGestor(rota, metodo)) incluir(op, "403", "Perfil sem permissão (só GESTOR)");
+                if (rota.contains("{id}")) incluir(op, "404", "Não existe ou não é visível para este usuário");
+                if (metodo != PathItem.HttpMethod.GET) incluir(op, "429", "Muitas requisições (rate limit)");
+            }
+            op.getResponses().forEach((codigo, r) -> {
+                if (codigo.startsWith("4") || codigo.startsWith("5")) r.setContent(corpoDeErro());
+            });
+        }));
+    }
+
+    private static boolean soGestor(String rota, PathItem.HttpMethod metodo) {
+        return rota.startsWith("/api/auditoria") || rota.startsWith("/api/dashboard") || rota.startsWith("/api/exportacao")
+                || rota.startsWith("/api/usuarios") || (rota.startsWith("/api/revisoes") && metodo == PathItem.HttpMethod.PATCH);
+    }
+
+    private static void incluir(Operation op, String codigo, String descricao) {
+        op.getResponses().computeIfAbsent(codigo, c -> new ApiResponse().description(descricao));
+    }
+
+    private static Content corpoDeErro() {
+        return new Content().addMediaType("application/json",
+                new MediaType().schema(new Schema<>().$ref("#/components/schemas/ErroResponse")));
     }
 }

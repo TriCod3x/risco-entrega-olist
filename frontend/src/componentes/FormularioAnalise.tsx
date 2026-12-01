@@ -37,6 +37,9 @@ function validar(v: Valores): Partial<Record<keyof Valores, string>> {
   if (v.valorFrete && (n("valorFrete") < 0 || n("valorFrete") > 5000)) e.valorFrete = "de 0 a 5.000";
   if (v.pesoTotalG && (n("pesoTotalG") <= 0 || n("pesoTotalG") > 500000)) e.pesoTotalG = "maior que 0 e até 500.000 g";
   if (v.volumeTotalCm3 && (n("volumeTotalCm3") <= 0 || n("volumeTotalCm3") > 10000000)) e.volumeTotalCm3 = "maior que 0 e até 10.000.000 cm³";
+  (["valorProdutos", "valorFrete", "pesoTotalG", "volumeTotalCm3"] as const).forEach((k) => {
+    if (!e[k] && /\.\d{3,}$/.test(v[k])) e[k] = "use no máximo 2 casas decimais";
+  });
   if (v.parcelas && (n("parcelas") < 1 || n("parcelas") > 24 || !Number.isInteger(n("parcelas")))) e.parcelas = "inteiro de 1 a 24";
   else if (n("parcelas") > 1 && v.tipoPagamento !== "credit_card") e.parcelas = "parcelamento só no cartão de crédito (CON-04)";
   return e;

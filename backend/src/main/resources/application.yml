@@ -44,6 +44,9 @@ spring:
 
 server:
   port: 8080
+  # Atrás do nginx: usa o X-Forwarded-For para o IP do cliente (auditoria e rate limit de login).
+  # O Tomcat só confia nesse cabeçalho quando ele vem de um proxy da rede interna.
+  forward-headers-strategy: native
   error:
     include-stacktrace: never
     include-message: never

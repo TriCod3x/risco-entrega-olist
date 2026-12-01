@@ -168,6 +168,23 @@ lift mostra quantas vezes a taxa de atraso da faixa supera a média.
   volume do mês). O modelo **ordena** risco; ele não garante quem vai atrasar, e a maioria dos sinalizados chega no prazo.
 - **Mudança no tempo:** a taxa de atraso varia de ~1% a ~19% por mês. O teste tem 4,4% de
   atrasos contra 8,0% no treino, por isso a precisão real depende do mês. É preciso **monitorar e retreinar**.
+- **O desempenho varia muito entre os meses do teste.** O lift de 1,9 é do período inteiro. Mês a mês
+  (`reports/desempenho_mensal_teste.csv`):
+
+| Mês | Pedidos | Taxa de atraso | Lift da PR-AUC | % na faixa alta | Prazo prometido mediano (dias) |
+|---|---|---|---|---|---|
+| 2018-04 | 6798 | 4,5% | 4,06 | 14,9% | 23,4 |
+| 2018-05 | 6749 | 6,6% | 2,40 | 16,3% | 21,5 |
+| 2018-06 | 6096 | 1,2% | 6,60 | 7,8% | 27,3 |
+| 2018-07 | 6156 | 3,4% | 1,51 | 29,4% | 19,3 |
+| 2018-08 | 6351 | 6,2% | 0,95 | 28,3% | 13,4 |
+
+  O pior mês é 2018-08, com lift 0,95 (1,0 = acaso): nele o modelo **não ordenou** o risco melhor que o acaso.
+  O prazo prometido mediano também mudou bastante entre os meses, e o prazo é o atributo mais importante do modelo
+  (seção 8). É uma hipótese coerente para a variação, não uma causa comprovada.
+- **A faixa alta passou dos 10% planejados:** foram 19,3% no teste. O corte é um **valor fixo de escore**
+  escolhido na validação; quando a distribuição dos escores muda, a parcela de pedidos acima dele também muda. Em uso real,
+  o corte deve ser recalculado periodicamente pelo percentil 90 dos escores recentes. Não ajustamos com o teste para não contaminá-lo.
 - **Desempenho por região do cliente** (teste, no limiar):
 
 | Região | Pedidos | Taxa real | Recall | Taxa de falso positivo |
@@ -193,7 +210,10 @@ lift mostra quantas vezes a taxa de atraso da faixa supera a média.
 - **População:** treinado só com pedidos entregues. Pedidos que serão cancelados também recebem escore.
 
 ## 10. Versão e manutenção
-- Retreinar quando: a taxa de atraso real se afastar da faixa histórica, a PR-AUC mensal cair abaixo de 2× a taxa
-  base do mês, ou mudar a política de prazos.
+- Retreinar quando: a taxa de atraso real se afastar da faixa histórica, o lift mensal da PR-AUC cair abaixo de
+  1,4 (o pior bloco da validação temporal teve 1,52), ou mudar a política de prazos. Esse mínimo é um critério de
+  operação, definido depois da análise do teste: não mudou o modelo, o limiar nem as faixas.
+- Por esse critério, o alerta teria disparado no teste em: **2018-08**. Antes de um uso real, o modelo
+  precisaria ser retreinado com dados mais recentes.
 - Toda predição grava `versao_modelo`. A linhagem completa está em `docs/linhagem.md`.
 - Bibliotecas: {'python': '3.12.10', 'scikit-learn': '1.9.1', 'pandas': '3.1.1', 'numpy': '2.5.5', 'joblib': '1.6.0'}.

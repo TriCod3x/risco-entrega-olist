@@ -25,7 +25,8 @@ import java.util.List;
  *  - qualquer usuário pode pedir revisão de uma predição que ele enxerga;
  *  - só pode haver UMA revisão em aberto por predição (409 se já existir);
  *  - prazo de 15 dias (app.revisao.prazo-dias);
- *  - só GESTOR decide, e não pode decidir uma revisão que ele mesmo pediu (422);
+ *  - só GESTOR decide, e não pode decidir uma revisão que ele mesmo pediu nem de uma
+ *    análise/predição que ele mesmo fez (422);
  *  - a predição original nunca é alterada: a decisão fica registrada na revisão.
  */
 @Service
@@ -88,6 +89,10 @@ public class RevisaoService {
         }
         if (s.getSolicitante().getId().equals(gestor.id())) {
             throw new ApiException.RegraNegocio("A revisão deve ser analisada por um gestor diferente de quem a solicitou");
+        }
+        Predicao p = s.getPredicao();
+        if (p.getUsuario().getId().equals(gestor.id()) || p.getRegistro().getResponsavel().getId().equals(gestor.id())) {
+            throw new ApiException.RegraNegocio("A revisão deve ser analisada por um gestor diferente de quem fez a análise");
         }
         if (req.status() == StatusRevisao.PENDENTE) {
             throw new ApiException.RegraNegocio("Use EM_ANALISE ou CONCLUIDA");

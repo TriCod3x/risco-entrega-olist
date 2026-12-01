@@ -373,7 +373,7 @@ solicitado, **informações claras sobre os critérios e procedimentos** usados 
 |---|---|
 | A decisão é "unicamente automatizada"? | Não por desenho: a saída é uma **faixa de risco** para um humano decidir (o aviso aparece na tela de resultado). Mesmo assim, oferecemos a revisão |
 | Quem pede | o operador, por iniciativa própria ou a pedido do cliente/vendedor (via atendimento ou encarregado), pelo botão **"Solicitar revisão humana"** |
-| Quem analisa | um usuário **GESTOR** diferente de quem fez a análise |
+| Quem analisa | um usuário **GESTOR** diferente de quem pediu a revisão e de quem fez a análise (422 se tentar) |
 | Prazo | **15 dias** a partir da solicitação, por analogia ao prazo do art. 19, II (a lei não fixa prazo para o art. 20). Solicitações pendentes há mais de 15 dias aparecem destacadas na auditoria |
 | Como fica registrado | tabela `solicitacao_revisao`: predição, solicitante, motivo, data, status (PENDENTE → EM_ANALISE → CONCLUIDA), revisor, decisão, justificativa e data da decisão. A predição original **não é alterada** (histórico imutável); a revisão é um registro novo ligado a ela |
 | Critérios explicados | cada predição guarda os **principais fatores** em linguagem simples; o model card do usuário explica dados, métricas e limitações |

@@ -10,11 +10,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -119,6 +124,33 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErroResponse> metodo(HttpRequestMethodNotSupportedException ex, HttpServletRequest req) {
         return resposta(HttpStatus.METHOD_NOT_ALLOWED, "Método " + ex.getMethod() + " não suportado nesta rota", req, null);
+    }
+
+    /** 400 — ?sort= com um campo que não existe (o padrão do Spring seria 500). */
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<ErroResponse> ordenacaoInvalida(PropertyReferenceException ex, HttpServletRequest req) {
+        return resposta(HttpStatus.BAD_REQUEST, "Parâmetro inválido", req,
+                List.of(new CampoErro("sort", "não existe o campo '" + ex.getPropertyName() + "' para ordenar")));
+    }
+
+    /** 415 — corpo enviado em formato que a API não lê (ela só aceita JSON). */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErroResponse> formatoNaoSuportado(HttpMediaTypeNotSupportedException ex, HttpServletRequest req) {
+        return resposta(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Formato não suportado: envie Content-Type: application/json", req, null);
+    }
+
+    /** 406 — o cliente pediu (Accept) um formato que a API não produz. O erro sai em JSON mesmo assim. */
+    @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
+    public ResponseEntity<ErroResponse> formatoNaoDisponivel(HttpMediaTypeNotAcceptableException ex, HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).contentType(MediaType.APPLICATION_JSON)
+                .body(corpo(HttpStatus.NOT_ACCEPTABLE, "Formato pedido no cabeçalho Accept não está disponível", req.getRequestURI(), null));
+    }
+
+    /** 409 — o banco recusou (ex.: dois cadastros do mesmo e-mail ao mesmo tempo). O detalhe fica só no log. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErroResponse> integridade(DataIntegrityViolationException ex, HttpServletRequest req) {
+        log.warn("Restrição do banco violada em {} {}: {}", req.getMethod(), req.getRequestURI(), ex.getMostSpecificCause().getMessage());
+        return resposta(HttpStatus.CONFLICT, "Os dados conflitam com uma restrição do banco", req, null);
     }
 
     @ExceptionHandler(NoResourceFoundException.class)

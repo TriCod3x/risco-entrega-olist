@@ -53,7 +53,7 @@ public class GestaoController {
     // ----------------------------------------------------------------------- auditoria e relatórios
     @GetMapping("/auditoria")
     @Operation(summary = "Log de auditoria (quem fez o quê, quando, de onde)")
-    @ApiResponse(responseCode = "403", description = "Perfil OPERADOR")
+    @ApiResponse(responseCode = "200", description = "Página do log")
     public Pagina<AuditoriaResponse> auditoria(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim,
@@ -106,6 +106,7 @@ public class GestaoController {
 
     @PutMapping("/usuarios/{id}")
     @Operation(summary = "Alterar usuário (nome, papel, ativo e, opcionalmente, senha)")
+    @ApiResponse(responseCode = "200", description = "Alterado")
     @ApiResponse(responseCode = "422", description = "Tentativa de desativar/rebaixar a si mesmo")
     public UsuarioResponse atualizarUsuario(@PathVariable Long id, @Valid @RequestBody UsuarioAtualizarRequest req,
                                             @AuthenticationPrincipal UsuarioAutenticado u) {

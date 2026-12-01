@@ -53,7 +53,7 @@ public class RevisaoController {
     @ApiResponse(responseCode = "200", description = "Atualizada")
     @ApiResponse(responseCode = "403", description = "Operador não decide revisões", content = @Content(schema = @Schema(implementation = ErroResponse.class)))
     @ApiResponse(responseCode = "409", description = "Revisão já concluída")
-    @ApiResponse(responseCode = "422", description = "Revisor é o próprio solicitante")
+    @ApiResponse(responseCode = "422", description = "Revisor é o próprio solicitante ou quem fez a análise")
     public RevisaoResponse decidir(@PathVariable Long id, @Valid @RequestBody RevisaoDecisaoRequest req,
                                    @AuthenticationPrincipal UsuarioAutenticado u) {
         return service.decidir(id, req, u);

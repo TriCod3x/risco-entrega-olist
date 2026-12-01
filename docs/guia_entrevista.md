@@ -111,6 +111,10 @@ modelo encontra ~70% dos atrasos sinalizando ~48% dos pedidos. [notebook 03 §8]
 
 Testamos antes um critério de precisão = 2× a taxa base, mas a faixa média ficava vazia.
 
+**E por que a faixa alta deu 19,3% no teste, e não 10%?** O corte (0,644) é um escore fixo, escolhido na validação. Nos meses
+do teste a distribuição dos escores mudou (em julho e agosto, ~29% dos pedidos passaram do corte). Em uso real, o corte seria
+recalculado pelo percentil 90 dos escores recentes. Não ajustamos com o teste para não contaminá-lo. [model_card §9]
+
 **20. Qual o desempenho real?**
 No teste:
 - PR-AUC 0,084, contra 0,044 do Dummy (~2×); ROC-AUC 0,68.
@@ -118,6 +122,10 @@ No teste:
 - A faixa baixa atrasou 2,2%, a alta 8,3%, e a média do período foi 4,4%.
 
 É modesto e foi apresentado assim: o modelo ordena o risco, mas não adivinha cada pedido. [model_card §7]
+
+**O desempenho é estável?** Não. O lift mensal no teste vai de 6,6 (jun/2018) a 0,95 (ago/2018), quando ele não ordenou melhor
+que o acaso. O prazo prometido mediano caiu de 27 para 13 dias nesse intervalo, e o prazo é o atributo mais importante: é uma
+hipótese, não uma causa provada. Pelo nosso critério (lift mensal < 1,4), agosto dispararia o retreino. [model_card §9 e §10]
 
 **21. A "probabilidade" é uma probabilidade?**
 Não exatamente. O `class_weight` infla a escala: na validação, a média prevista foi 44,7% contra 11% de atrasos reais.
@@ -252,7 +260,7 @@ Editar um registro gera uma **nova** predição, e cada predição guarda a entr
 - **403:** sem papel.
 - **404:** não existe ou não é seu.
 - **409:** e-mail repetido ou revisão já em aberto.
-- **422:** regra de negócio (categoria fora do catálogo, revisor = solicitante).
+- **422:** regra de negócio (categoria fora do catálogo, revisor = solicitante ou autor da análise).
 - **429:** rate limit.
 - **503:** modelo fora do ar.
 
@@ -273,8 +281,8 @@ Autenticação, autorização e regras de negócio são critérios avaliados no 
 Supabase é só o PostgreSQL hospedado.
 
 **45. Como testaram?**
-26 testes no back-end:
-- integração com MockMvc + H2: sucesso, 400, 401, 403, 404, 409, 422, 503, histórico, soft delete, revisão e exportação;
+29 testes no back-end:
+- integração com MockMvc + H2: sucesso, 400, 401, 403, 404, 406, 409, 415, 422, 503, histórico, soft delete, revisão e exportação;
 - unitários com Mockito.
 
 O model-service é simulado; nenhum teste usa o Supabase. O model-service tem mais 24 testes em pytest.
