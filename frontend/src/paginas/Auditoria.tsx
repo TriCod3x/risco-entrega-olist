@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { get, query, requisicao } from "../api/cliente";
 import type { LogAuditoria, Pagina, Predicao, Usuario } from "../api/tipos";
-import { Campo, Carregando, FaixaBadge, MensagemErro, Paginacao } from "../componentes/Comuns";
+import { Campo, Carregando, EstadoVazio, FaixaBadge, MensagemErro, Paginacao } from "../componentes/Comuns";
 import { dataHora, num, STATUS_REVISAO } from "../util/formato";
 
 /** Só GESTOR (o back-end também bloqueia com 403). */
@@ -90,6 +90,7 @@ function HistoricoPredicoes({ usuarios }: { usuarios: Usuario[] }) {
                 <tr><th>Quando</th><th>Análise</th><th>Faixa</th><th className="num">Escore</th><th>Fator principal</th><th>Usuário</th><th>Modelo</th><th>Revisão</th></tr>
               </thead>
               <tbody>
+                {dados.conteudo.length === 0 && <tr><td colSpan={8}><EstadoVazio titulo="Nenhuma predição encontrada" /></td></tr>}
                 {dados.conteudo.map((p) => (
                   <tr key={p.id}>
                     <td>{dataHora(p.criadoEm)}</td>
@@ -149,6 +150,7 @@ function LogAcessos({ usuarios }: { usuarios: Usuario[] }) {
             <table>
               <thead><tr><th>Quando</th><th>Usuário</th><th>Ação</th><th>Recurso</th><th>Resultado</th><th>IP</th><th>Detalhe</th></tr></thead>
               <tbody>
+                {dados.conteudo.length === 0 && <tr><td colSpan={7}><EstadoVazio titulo="Nenhum registro de auditoria encontrado" /></td></tr>}
                 {dados.conteudo.map((l) => (
                   <tr key={l.id}>
                     <td>{dataHora(l.criadoEm)}</td>

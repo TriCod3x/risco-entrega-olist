@@ -43,8 +43,18 @@ export function Campo({ rotulo, erro, dica, children }: { rotulo: string; erro?:
       <span className="campo-rotulo">{rotulo}</span>
       {children}
       {dica && !erro && <span className="campo-dica">{dica}</span>}
-      {erro && <span className="campo-erro">{erro}</span>}
+      {erro && <span className="campo-erro" role="alert">⚠ {erro}</span>}
     </label>
+  );
+}
+
+/** Estado vazio com mensagem clara (tabelas e listas sem registros). */
+export function EstadoVazio({ titulo, children }: { titulo: string; children?: ReactNode }) {
+  return (
+    <div className="vazio">
+      <p className="vazio-titulo">{titulo}</p>
+      {children && <p className="vazio-texto">{children}</p>}
+    </div>
   );
 }
 

@@ -13,10 +13,18 @@ export function Resultado({ p, aoSolicitarRevisao }: { p: Predicao; aoSolicitarR
   return (
     <section className={`cartao resultado ${f.classe}`} aria-labelledby="titulo-resultado">
       <div className="linha" style={{ justifyContent: "space-between", alignItems: "center" }}>
-        <p id="titulo-resultado" className="resultado-titulo">{f.titulo}</p>
+        <p id="titulo-resultado" className="resultado-titulo">
+          <span className="resultado-icone" aria-hidden="true">{f.icone}</span> {f.titulo}
+        </p>
         <FaixaBadge faixa={p.faixaRisco} />
       </div>
       <p style={{ fontSize: "1.05rem", margin: "8px 0 4px" }}>{p.mensagem}</p>
+      <div className="escore" role="img" aria-label={`Escore de risco ${num(p.probabilidade, 2)} em uma escala de 0 a 1, faixa ${f.rotulo}`}>
+        <div className="escore-trilho">
+          <div className={`escore-preenchido ${f.classe}`} style={{ width: `${Math.max(2, Math.min(100, p.probabilidade * 100))}%` }} />
+        </div>
+        <div className="escore-escala"><span>0</span><strong>{num(p.probabilidade, 2)}</strong><span>1</span></div>
+      </div>
       <p className="campo-dica">
         Escore de risco {num(p.probabilidade, 2)} (escala de 0 a 1, usada para ordenar pedidos; não é a chance exata
         de atraso) · modelo {p.versaoModelo} · {dataHora(p.criadoEm)}
@@ -30,8 +38,10 @@ export function Resultado({ p, aoSolicitarRevisao }: { p: Predicao; aoSolicitarR
               {x.direcao === "+" ? "+" : "−"}
             </span>
             <span>
-              {x.descricao}{" "}
-              <small className="campo-dica">({x.direcao === "+" ? "aumenta o risco" : "diminui o risco"})</small>
+              {x.descricao}
+            </span>
+            <span className={`fator-efeito ${x.direcao === "+" ? "fator-mais" : "fator-menos"}`}>
+              {x.direcao === "+" ? "aumenta o risco" : "diminui o risco"}
             </span>
           </li>
         ))}
@@ -200,6 +210,7 @@ export function AnaliseDetalhe() {
               <tr><th>Quando</th><th>Faixa</th><th className="num">Escore</th><th>Modelo</th><th>Executado por</th><th>Revisão</th></tr>
             </thead>
             <tbody>
+              {a.historico?.length === 0 && <tr><td colSpan={6}>Nenhuma predição no histórico.</td></tr>}
               {a.historico?.map((h) => (
                 <tr key={h.id}>
                   <td>{dataHora(h.criadoEm)}</td>

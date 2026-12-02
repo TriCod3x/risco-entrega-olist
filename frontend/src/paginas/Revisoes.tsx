@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { get, patch, query } from "../api/cliente";
 import type { Decisao, Faixa, Pagina, Revisao, StatusRevisao } from "../api/tipos";
 import { useSessao } from "../auth/Sessao";
-import { Campo, Carregando, FaixaBadge, MensagemErro, Paginacao } from "../componentes/Comuns";
+import { Campo, Carregando, EstadoVazio, FaixaBadge, MensagemErro, Paginacao } from "../componentes/Comuns";
 import { data, dataHora, num, STATUS_REVISAO } from "../util/formato";
 
 function Decidir({ r, aoConcluir }: { r: Revisao; aoConcluir: () => void }) {
@@ -94,7 +94,11 @@ export function Revisoes() {
         </Campo>
       </div>
       <MensagemErro erro={erro} />
-      {!dados ? <Carregando /> : dados.conteudo.length === 0 ? <p className="alerta alerta-info">Nenhuma revisão.</p> : (
+      {!dados ? <Carregando /> : dados.conteudo.length === 0 ? <div className="cartao">
+          <EstadoVazio titulo={status ? "Nenhuma revisão com esse status" : "Nenhuma revisão ainda"}>
+            {gestor ? "Quando alguém pedir revisão de uma análise, ela aparece aqui." : "Você pode pedir revisão humana na tela de resultado de uma análise."}
+          </EstadoVazio>
+        </div> : (
         <div className="cartao">
           <div className="tabela-wrap">
             <table>

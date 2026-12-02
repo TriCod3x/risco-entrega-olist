@@ -49,8 +49,10 @@ export function paraValores(a: AnaliseEntrada): Valores {
   return Object.fromEntries(Object.entries({ ...VAZIO, ...a }).map(([k, x]) => [k, x == null ? "" : String(x)])) as Valores;
 }
 
-export function FormularioAnalise({ inicial, rotuloBotao, aoEnviar }: {
+export function FormularioAnalise({ inicial, rotuloBotao, aoEnviar, exemplos = false }: {
   inicial?: Valores;
+  /** Mostra os botões de exemplo (só preenchem o formulário, não enviam). */
+  exemplos?: boolean;
   rotuloBotao: string;
   aoEnviar: (dados: AnaliseEntrada) => Promise<void>;
 }) {
@@ -98,16 +100,37 @@ export function FormularioAnalise({ inicial, rotuloBotao, aoEnviar }: {
     }
   }
 
+  /** Preenche o formulário com um cenário de demonstração. Não envia nada. */
+  function preencher(tipo: "longa" | "local") {
+    const compra = agoraLocal();
+    const cat = categorias.includes("informatica_acessorios") ? "informatica_acessorios" : (categorias[0] ?? "");
+    const base = { ...VAZIO, dataCompra: compra, categoriaPrincipal: cat, qtdItens: "1", qtdVendedores: "1" };
+    setErroServidor(null);
+    setTocado(false);
+    setV(tipo === "longa"
+      ? { ...base, dataEstimadaEntrega: somarDias(compra, 10), ufVendedor: "SP", ufCliente: "AL", tipoPagamento: "boleto",
+          parcelas: "1", valorProdutos: "350.00", valorFrete: "78.50", pesoTotalG: "4500", volumeTotalCm3: "18000" }
+      : { ...base, dataEstimadaEntrega: somarDias(compra, 30), ufVendedor: "SP", ufCliente: "SP", tipoPagamento: "credit_card",
+          parcelas: "3", valorProdutos: "120.00", valorFrete: "15.90", pesoTotalG: "800", volumeTotalCm3: "3000" });
+  }
+
   if (erroSchema) return <MensagemErro erro={erroSchema} />;
   if (!schema) return <Carregando texto="Carregando valores válidos do modelo…" />;
 
   return (
     <form onSubmit={enviar} noValidate>
+      {exemplos && (
+        <div className="exemplos" role="group" aria-label="Exemplos para demonstração">
+          <span className="campo-dica">Demonstração (só preenche, não envia):</span>
+          <button type="button" className="btn btn-sec" onClick={() => preencher("longa")}>Preencher exemplo: rota longa</button>
+          <button type="button" className="btn btn-sec" onClick={() => preencher("local")}>Preencher exemplo: rota local</button>
+        </div>
+      )}
       <fieldset>
         <legend>Pedido</legend>
         <div className="grade">
           <Campo rotulo="Código do pedido (opcional)" erro={erroDe("codigoPedido")} dica="Código interno, sem dados pessoais">
-            <input value={v.codigoPedido} onChange={set("codigoPedido")} maxLength={40} />
+            <input value={v.codigoPedido} onChange={set("codigoPedido")} maxLength={40} placeholder="ex.: PED-2026-0001" />
           </Campo>
           <Campo rotulo="Data e hora da compra" erro={erroDe("dataCompra")}>
             <input type="datetime-local" value={v.dataCompra} onChange={set("dataCompra")} />
@@ -146,16 +169,16 @@ export function FormularioAnalise({ inicial, rotuloBotao, aoEnviar }: {
             </select>
           </Campo>
           <Campo rotulo="Quantidade de itens" erro={erroDe("qtdItens")}>
-            <input type="number" min={1} max={50} step={1} value={v.qtdItens} onChange={set("qtdItens")} />
+            <input type="number" min={1} max={50} step={1} placeholder="ex.: 2 (un.)" value={v.qtdItens} onChange={set("qtdItens")} />
           </Campo>
           <Campo rotulo="Vendedores diferentes" erro={erroDe("qtdVendedores")}>
-            <input type="number" min={1} max={50} step={1} value={v.qtdVendedores} onChange={set("qtdVendedores")} />
+            <input type="number" min={1} max={50} step={1} placeholder="ex.: 1 (un.)" value={v.qtdVendedores} onChange={set("qtdVendedores")} />
           </Campo>
           <Campo rotulo="Peso total (g)" erro={erroDe("pesoTotalG")}>
-            <input type="number" min={1} step="any" value={v.pesoTotalG} onChange={set("pesoTotalG")} />
+            <input type="number" min={1} step="any" placeholder="ex.: 1500 (g)" value={v.pesoTotalG} onChange={set("pesoTotalG")} />
           </Campo>
           <Campo rotulo="Volume total (cm³)" erro={erroDe("volumeTotalCm3")} dica="comprimento × altura × largura, somado">
-            <input type="number" min={1} step="any" value={v.volumeTotalCm3} onChange={set("volumeTotalCm3")} />
+            <input type="number" min={1} step="any" placeholder="ex.: 8000 (cm³)" value={v.volumeTotalCm3} onChange={set("volumeTotalCm3")} />
           </Campo>
         </div>
       </fieldset>
@@ -164,10 +187,10 @@ export function FormularioAnalise({ inicial, rotuloBotao, aoEnviar }: {
         <legend>Valores e pagamento</legend>
         <div className="grade">
           <Campo rotulo="Valor dos produtos (R$)" erro={erroDe("valorProdutos")}>
-            <input type="number" min={0.01} step="0.01" value={v.valorProdutos} onChange={set("valorProdutos")} />
+            <input type="number" min={0.01} step="0.01" placeholder="ex.: 199,90 (R$)" value={v.valorProdutos} onChange={set("valorProdutos")} />
           </Campo>
           <Campo rotulo="Valor do frete (R$)" erro={erroDe("valorFrete")}>
-            <input type="number" min={0} step="0.01" value={v.valorFrete} onChange={set("valorFrete")} />
+            <input type="number" min={0} step="0.01" placeholder="ex.: 24,50 (R$)" value={v.valorFrete} onChange={set("valorFrete")} />
           </Campo>
           <Campo rotulo="Meio de pagamento" erro={erroDe("tipoPagamento")}>
             <select value={v.tipoPagamento} onChange={set("tipoPagamento")}>
@@ -175,7 +198,7 @@ export function FormularioAnalise({ inicial, rotuloBotao, aoEnviar }: {
             </select>
           </Campo>
           <Campo rotulo="Parcelas" erro={erroDe("parcelas")} dica={v.tipoPagamento !== "credit_card" ? "Só cartão de crédito parcela" : "1 a 24"}>
-            <input type="number" min={1} max={24} step={1} value={v.parcelas} onChange={set("parcelas")} />
+            <input type="number" min={1} max={24} step={1} placeholder="ex.: 1" value={v.parcelas} onChange={set("parcelas")} />
           </Campo>
         </div>
       </fieldset>
@@ -184,7 +207,17 @@ export function FormularioAnalise({ inicial, rotuloBotao, aoEnviar }: {
         <p className="alerta alerta-erro" role="alert">Corrija os campos destacados antes de enviar.</p>
       )}
       <MensagemErro erro={erroServidor} />
-      <button className="btn" disabled={enviando}>{enviando ? "Analisando…" : rotuloBotao}</button>
+      <div className="barra-acao">
+        <span className="campo-dica">
+          {tocado && Object.keys(erros).length > 0
+            ? `${Object.keys(erros).length} campo(s) com problema`
+            : "Todos os campos são obrigatórios, exceto o código do pedido."}
+        </span>
+        <button className="btn" disabled={enviando} aria-busy={enviando}>
+          {enviando && <span className="spinner" aria-hidden="true" />}
+          {enviando ? "Analisando…" : rotuloBotao}
+        </button>
+      </div>
     </form>
   );
 }

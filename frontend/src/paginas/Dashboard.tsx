@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { get, query } from "../api/cliente";
 import type { Dashboard as Dados, Faixa } from "../api/tipos";
-import { Campo, Carregando, MensagemErro } from "../componentes/Comuns";
+import { Campo, Carregando, EstadoVazio, MensagemErro } from "../componentes/Comuns";
 import { data, FAIXA } from "../util/formato";
 
 const FAIXAS: Faixa[] = ["BAIXO", "MEDIO", "ALTO"];
@@ -84,7 +84,7 @@ export function Dashboard() {
                   <td className="num">{u.total ? Math.round((1000 * u.alto) / u.total) / 10 : 0}%</td>
                 </tr>
               ))}
-              {d.porUsuario.length === 0 && <tr><td colSpan={4}>Sem predições no período.</td></tr>}
+              {d.porUsuario.length === 0 && <tr><td colSpan={4}><EstadoVazio titulo="Sem predições no período" /></td></tr>}
             </tbody>
           </table>
         </div>

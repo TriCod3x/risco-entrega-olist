@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { get, query } from "../api/cliente";
 import type { Analise, Pagina } from "../api/tipos";
 import { useSessao } from "../auth/Sessao";
-import { Campo, Carregando, FaixaBadge, MensagemErro, Paginacao } from "../componentes/Comuns";
+import { Campo, Carregando, EstadoVazio, FaixaBadge, MensagemErro, Paginacao } from "../componentes/Comuns";
 import { brl, categoria, dataHora } from "../util/formato";
 
 export function Analises() {
@@ -32,7 +32,15 @@ export function Analises() {
       </div>
       <MensagemErro erro={erro} />
       {!dados ? <Carregando /> : dados.conteudo.length === 0 ? (
-        <p className="alerta alerta-info">Nenhuma análise encontrada. <Link to="/nova">Faça a primeira.</Link></p>
+        <div className="cartao">
+          {filtro.inicio || filtro.fim || filtro.codigoPedido ? (
+            <EstadoVazio titulo="Nenhuma análise encontrada">Ajuste ou limpe os filtros acima.</EstadoVazio>
+          ) : (
+            <EstadoVazio titulo="Nenhuma análise ainda">
+              Registre o primeiro pedido para ver o risco de atraso. <Link to="/nova">Nova análise</Link>
+            </EstadoVazio>
+          )}
+        </div>
       ) : (
         <div className="cartao">
           <div className="tabela-wrap">

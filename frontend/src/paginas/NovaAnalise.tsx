@@ -15,6 +15,7 @@ export function NovaAnalise() {
       <div className="cartao">
         <FormularioAnalise
           rotuloBotao="Analisar risco"
+          exemplos
           aoEnviar={async (dados) => {
             const a = await post<Analise>("/analises", dados);
             navegar(`/analises/${a.id}`, { state: { nova: true } });
