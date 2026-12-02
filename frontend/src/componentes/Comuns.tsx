@@ -59,17 +59,18 @@ export function EstadoVazio({ titulo, children }: { titulo: string; children?: R
 }
 
 export function Paginacao<T>({ pagina, aoMudar }: { pagina: Pagina<T>; aoMudar: (p: number) => void }) {
-  if (pagina.totalPaginas <= 1) return <p className="paginacao">{pagina.totalElementos} registro(s)</p>;
+  const regs = `${pagina.totalElementos} ${pagina.totalElementos === 1 ? "registro" : "registros"}`;
+  if (pagina.totalPaginas <= 1) return <p className="paginacao">{regs}</p>;
   return (
     <nav className="paginacao" aria-label="Paginação">
       <button className="btn btn-sec" disabled={pagina.pagina === 0} onClick={() => aoMudar(pagina.pagina - 1)}>
-        ‹ Anterior
+        Anterior
       </button>
       <span>
-        Página {pagina.pagina + 1} de {pagina.totalPaginas} · {pagina.totalElementos} registro(s)
+        Página {pagina.pagina + 1} de {pagina.totalPaginas}, {regs}
       </span>
       <button className="btn btn-sec" disabled={pagina.pagina + 1 >= pagina.totalPaginas} onClick={() => aoMudar(pagina.pagina + 1)}>
-        Próxima ›
+        Próxima
       </button>
     </nav>
   );

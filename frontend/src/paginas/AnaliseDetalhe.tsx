@@ -1,14 +1,75 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { del, get, post, put } from "../api/cliente";
-import type { Analise, Predicao, Revisao } from "../api/tipos";
+import type { Analise, Faixa, Predicao, Revisao } from "../api/tipos";
 import { AvisoApoioDecisao, Campo, Carregando, FaixaBadge, MensagemErro } from "../componentes/Comuns";
 import { FormularioAnalise, paraValores } from "../componentes/FormularioAnalise";
 import { brl, categoria, data, dataHora, FAIXA, num, PAGAMENTOS, STATUS_REVISAO } from "../util/formato";
 
 /** Resultado de uma predição: faixa em linguagem do usuário, fatores, aviso e revisão humana. */
+type Cortes = { limiar: number; corteAlto: number };
+
+/** Cortes das faixas vindos do metadata do modelo (GET /modelo/info). undefined = carregando; null = indisponível. */
+function useCortes(): Cortes | null | undefined {
+  const [c, setC] = useState<Cortes | null | undefined>(undefined);
+  useEffect(() => {
+    get<{ limiar?: number; corte_alto?: number }>("/modelo/info")
+      .then((i) => {
+        const { limiar, corte_alto: corteAlto } = i;
+        setC(typeof limiar === "number" && typeof corteAlto === "number" && limiar > 0 && limiar < corteAlto && corteAlto < 1
+          ? { limiar, corteAlto } : null);
+      })
+      .catch(() => setC(null));
+  }, []);
+  return c;
+}
+
+const ACAO: Record<Faixa, string> = {
+  ALTO: "Priorize o envio e avise o cliente com antecedência.",
+  MEDIO: "Acompanhe a postagem.",
+  BAIXO: "Sem ação extra necessária.",
+};
+
+/** Faixa horizontal com três zonas proporcionais aos cortes do modelo e marcador no escore. */
+function Medidor({ p, cortes }: { p: Predicao; cortes: Cortes }) {
+  const f = FAIXA[p.faixaRisco];
+  const [pronto, setPronto] = useState(false);
+  useEffect(() => {
+    const t = requestAnimationFrame(() => setPronto(true));
+    return () => cancelAnimationFrame(t);
+  }, []);
+  const pos = Math.max(0, Math.min(1, p.probabilidade)) * 100;
+  const a = cortes.limiar * 100;
+  const b = cortes.corteAlto * 100;
+  return (
+    <div
+      className="medidor"
+      role="img"
+      aria-label={`Escore de risco ${num(p.probabilidade, 2)} em uma escala de 0 a 1: faixa ${f.rotulo}. Baixo até ${num(cortes.limiar, 3)}, médio até ${num(cortes.corteAlto, 3)}, alto acima disso.`}
+    >
+      <div className="medidor-pista" aria-hidden="true">
+        <div className="medidor-zonas">
+          <div className={`zona zona-baixo ${p.faixaRisco === "BAIXO" ? "zona-ativa" : ""}`} style={{ width: `${a}%` }}>Baixo</div>
+          <div className={`zona zona-medio ${p.faixaRisco === "MEDIO" ? "zona-ativa" : ""}`} style={{ width: `${b - a}%` }}>Médio</div>
+          <div className={`zona zona-alto ${p.faixaRisco === "ALTO" ? "zona-ativa" : ""}`} style={{ width: `${100 - b}%` }}>Alto</div>
+        </div>
+        <div className="medidor-marcador" style={{ left: `${pronto ? pos : 0}%` }}>
+          <span className="medidor-valor">{num(p.probabilidade, 2)}</span>
+        </div>
+      </div>
+      <div className="medidor-cortes" aria-hidden="true">
+        <span style={{ left: "0%" }}>0</span>
+        <span style={{ left: `${a}%` }}>{num(cortes.limiar, 3)}</span>
+        <span style={{ left: `${b}%` }}>{num(cortes.corteAlto, 3)}</span>
+        <span style={{ left: "100%" }}>1</span>
+      </div>
+    </div>
+  );
+}
+
 export function Resultado({ p, aoSolicitarRevisao }: { p: Predicao; aoSolicitarRevisao: () => void }) {
   const f = FAIXA[p.faixaRisco];
+  const cortes = useCortes();
   const revisaoAberta = p.statusRevisao === "PENDENTE" || p.statusRevisao === "EM_ANALISE";
   return (
     <section className={`cartao resultado ${f.classe}`} aria-labelledby="titulo-resultado">
@@ -18,16 +79,20 @@ export function Resultado({ p, aoSolicitarRevisao }: { p: Predicao; aoSolicitarR
         </p>
         <FaixaBadge faixa={p.faixaRisco} />
       </div>
-      <p style={{ fontSize: "1.05rem", margin: "8px 0 4px" }}>{p.mensagem}</p>
-      <div className="escore" role="img" aria-label={`Escore de risco ${num(p.probabilidade, 2)} em uma escala de 0 a 1, faixa ${f.rotulo}`}>
-        <div className="escore-trilho">
-          <div className={`escore-preenchido ${f.classe}`} style={{ width: `${Math.max(2, Math.min(100, p.probabilidade * 100))}%` }} />
+      <p className="resultado-acao">{ACAO[p.faixaRisco]}</p>
+      {cortes === undefined ? null : cortes ? (
+        <Medidor p={p} cortes={cortes} />
+      ) : (
+        <div className="escore" role="img" aria-label={`Escore de risco ${num(p.probabilidade, 2)} em uma escala de 0 a 1, faixa ${f.rotulo}`}>
+          <div className="escore-trilho">
+            <div className={`escore-preenchido ${f.classe}`} style={{ width: `${Math.max(2, Math.min(100, p.probabilidade * 100))}%` }} />
+          </div>
+          <div className="escore-escala"><span>0</span><strong>{num(p.probabilidade, 2)}</strong><span>1</span></div>
         </div>
-        <div className="escore-escala"><span>0</span><strong>{num(p.probabilidade, 2)}</strong><span>1</span></div>
-      </div>
+      )}
       <p className="campo-dica">
-        Escore de risco {num(p.probabilidade, 2)} (escala de 0 a 1, usada para ordenar pedidos; não é a chance exata
-        de atraso) · modelo {p.versaoModelo} · {dataHora(p.criadoEm)}
+        Escore de risco {num(p.probabilidade, 2)}, em escala de 0 a 1. Serve para ordenar pedidos e não é a chance exata
+        de atraso. Gerado pelo modelo {p.versaoModelo} em {dataHora(p.criadoEm)}.
       </p>
 
       <h3>Principais fatores</h3>
@@ -123,10 +188,10 @@ export function AnaliseDetalhe() {
 
   return (
     <>
-      <p><Link to="/analises">‹ Voltar às análises</Link></p>
-      <h1>Análise #{a.id}{a.codigoPedido ? ` · ${a.codigoPedido}` : ""}</h1>
-      <p className="sub">Responsável: {a.responsavel.nome} · criada em {dataHora(a.criadoEm)}</p>
-      {nova && !aviso && <p className="alerta alerta-ok">Análise registrada e predição salva no histórico.</p>}
+      <p><Link to="/analises">Voltar às análises</Link></p>
+      <h1>Análise #{a.id}{a.codigoPedido ? `, pedido ${a.codigoPedido}` : ""}</h1>
+      <p className="sub">Responsável: {a.responsavel.nome}. Criada em {dataHora(a.criadoEm)}.</p>
+      {nova && !aviso && <p className="alerta alerta-ok">Risco analisado. A análise foi registrada e a predição salva no histórico.</p>}
       {aviso && <p className="alerta alerta-ok">{aviso}</p>}
 
       {p && !revisando && <Resultado p={p} aoSolicitarRevisao={() => setRevisando(true)} />}
@@ -136,7 +201,7 @@ export function AnaliseDetalhe() {
           aoFechar={(ok) => {
             setRevisando(false);
             if (ok) {
-              setAviso("Pedido de revisão registrado. Acompanhe em Revisões.");
+              setAviso("Pedido de revisão enviado. Acompanhe em Revisões.");
               carregar();
             }
           }}
@@ -153,7 +218,7 @@ export function AnaliseDetalhe() {
               onClick={async () => {
                 try {
                   await post(`/analises/${a.id}/predicoes`);
-                  setAviso("Modelo executado de novo; nova predição adicionada ao histórico.");
+                  setAviso("Modelo executado de novo. A nova predição está no histórico.");
                   carregar();
                 } catch (e) {
                   setErro(e);
@@ -183,7 +248,7 @@ export function AnaliseDetalhe() {
               aoEnviar={async (dados) => {
                 setA(await put<Analise>(`/analises/${a.id}`, dados));
                 setEditando(false);
-                setAviso("Dados atualizados; nova predição adicionada ao histórico.");
+                setAviso("Dados salvos e analisados de novo. A nova predição está no histórico.");
               }}
             />
           </div>
@@ -196,7 +261,7 @@ export function AnaliseDetalhe() {
             <Item r="Itens / vendedores" v={`${a.qtdItens} / ${a.qtdVendedores}`} />
             <Item r="Produtos / frete" v={`${brl(a.valorProdutos)} / ${brl(a.valorFrete)}`} />
             <Item r="Peso / volume" v={`${num(a.pesoTotalG, 0)} g / ${num(a.volumeTotalCm3, 0)} cm³`} />
-            <Item r="Pagamento" v={`${PAGAMENTOS[a.tipoPagamento] ?? a.tipoPagamento} · ${a.parcelas}x`} />
+            <Item r="Pagamento" v={`${PAGAMENTOS[a.tipoPagamento] ?? a.tipoPagamento}, ${a.parcelas}x`} />
           </div>
         )}
       </section>

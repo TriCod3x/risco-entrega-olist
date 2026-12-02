@@ -58,7 +58,7 @@ function Decidir({ r, aoConcluir }: { r: Revisao; aoConcluir: () => void }) {
           }
         }}
       >
-        Registrar
+        Salvar decisão
       </button>
     </div>
   );
@@ -72,6 +72,7 @@ export function Revisoes() {
   const [dados, setDados] = useState<Pagina<Revisao> | null>(null);
   const [erro, setErro] = useState<unknown>(null);
   const [aberta, setAberta] = useState<number | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
 
   const carregar = useCallback(() => {
     get<Pagina<Revisao>>(`/revisoes${query({ status, page: pagina, size: 15 })}`).then(setDados).catch(setErro);
@@ -93,10 +94,12 @@ export function Revisoes() {
           </select>
         </Campo>
       </div>
+      {aviso && <p className="alerta alerta-ok" role="status">{aviso}</p>}
       <MensagemErro erro={erro} />
       {!dados ? <Carregando /> : dados.conteudo.length === 0 ? <div className="cartao">
           <EstadoVazio titulo={status ? "Nenhuma revisão com esse status" : "Nenhuma revisão ainda"}>
-            {gestor ? "Quando alguém pedir revisão de uma análise, ela aparece aqui." : "Você pode pedir revisão humana na tela de resultado de uma análise."}
+            {gestor ? "Os pedidos feitos por outras pessoas aparecem aqui." : "Para contestar um resultado, abra a análise e use Solicitar revisão humana."}{" "}
+            <Link to="/analises">{gestor ? "Ver análises" : "Abrir minhas análises"}</Link>
           </EstadoVazio>
         </div> : (
         <div className="cartao">
@@ -114,13 +117,13 @@ export function Revisoes() {
                       <td><FaixaBadge faixa={r.faixaOriginal} /> <small className="campo-dica">{num(r.probabilidade, 2)}</small></td>
                       <td style={{ maxWidth: 280 }}>{r.motivo}</td>
                       <td>{r.solicitante.nome}<br /><small className="campo-dica">{dataHora(r.criadoEm)}</small></td>
-                      <td>{STATUS_REVISAO[r.status]}{r.atrasada && <strong style={{ color: "var(--critico)" }}> · atrasada</strong>}</td>
+                      <td>{STATUS_REVISAO[r.status]}{r.atrasada && <strong style={{ color: "var(--critico)" }}>, atrasada</strong>}</td>
                       <td>{data(r.prazoLimite)}</td>
                       <td>
                         {r.decisao ? (
                           <>
                             {r.decisao === "MANTIDA" ? "Mantida" : <>Alterada para <FaixaBadge faixa={r.faixaRevisada!} /></>}
-                            <br /><small className="campo-dica">{r.revisor?.nome} · {r.justificativa}</small>
+                            <br /><small className="campo-dica">{r.revisor?.nome}: {r.justificativa}</small>
                           </>
                         ) : "—"}
                       </td>
@@ -139,7 +142,7 @@ export function Revisoes() {
                     </tr>
                     {aberta === r.id && (
                       <tr>
-                        <td colSpan={9}><Decidir r={r} aoConcluir={() => { setAberta(null); carregar(); }} /></td>
+                        <td colSpan={9}><Decidir r={r} aoConcluir={() => { setAberta(null); setAviso("Decisão salva."); carregar(); }} /></td>
                       </tr>
                     )}
                   </Fragment>

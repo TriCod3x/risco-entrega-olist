@@ -34,10 +34,12 @@ export function Analises() {
       {!dados ? <Carregando /> : dados.conteudo.length === 0 ? (
         <div className="cartao">
           {filtro.inicio || filtro.fim || filtro.codigoPedido ? (
-            <EstadoVazio titulo="Nenhuma análise encontrada">Ajuste ou limpe os filtros acima.</EstadoVazio>
+            <EstadoVazio titulo="Nenhuma análise encontrada">
+              Ajuste as datas ou o código do pedido. <button className="btn btn-sec" onClick={() => { setPagina(0); setFiltro({ inicio: "", fim: "", codigoPedido: "" }); }}>Limpar filtros</button>
+            </EstadoVazio>
           ) : (
             <EstadoVazio titulo="Nenhuma análise ainda">
-              Registre o primeiro pedido para ver o risco de atraso. <Link to="/nova">Nova análise</Link>
+              Registre um pedido para ver o risco de atraso. <Link to="/nova">Criar a primeira análise</Link>
             </EstadoVazio>
           )}
         </div>
@@ -52,7 +54,7 @@ export function Analises() {
                 {dados.conteudo.map((a) => (
                   <tr key={a.id}>
                     <td><Link to={`/analises/${a.id}`}>{a.id}</Link></td>
-                    <td>{a.codigoPedido ?? "—"}</td>
+                    <td>{a.codigoPedido ?? <span className="sem-dado">Sem código</span>}</td>
                     <td>{a.ufVendedor} → {a.ufCliente}</td>
                     <td>{categoria(a.categoriaPrincipal)}</td>
                     <td className="num">{brl(a.valorProdutos)}</td>

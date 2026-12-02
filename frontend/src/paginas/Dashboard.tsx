@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { get, query } from "../api/cliente";
 import type { Dashboard as Dados, Faixa } from "../api/tipos";
 import { Campo, Carregando, EstadoVazio, MensagemErro } from "../componentes/Comuns";
@@ -38,7 +39,7 @@ export function Dashboard() {
         ))}
         <div className="kpi">
           <div className="kpi-valor">{d.revisoesEmAberto}</div>
-          <div className="kpi-rotulo">revisões em aberto{d.revisoesAtrasadas > 0 && <strong style={{ color: "var(--critico)" }}> · {d.revisoesAtrasadas} atrasada(s)</strong>}</div>
+          <div className="kpi-rotulo">revisões em aberto{d.revisoesAtrasadas > 0 && <strong style={{ color: "var(--critico)" }}>, {d.revisoesAtrasadas} atrasada(s)</strong>}</div>
         </div>
       </div>
 
@@ -84,7 +85,7 @@ export function Dashboard() {
                   <td className="num">{u.total ? Math.round((1000 * u.alto) / u.total) / 10 : 0}%</td>
                 </tr>
               ))}
-              {d.porUsuario.length === 0 && <tr><td colSpan={4}><EstadoVazio titulo="Sem predições no período" /></td></tr>}
+              {d.porUsuario.length === 0 && <tr><td colSpan={4}><EstadoVazio titulo="Sem predições no período">Amplie o período acima ou <Link to="/nova">faça uma análise</Link>.</EstadoVazio></td></tr>}
             </tbody>
           </table>
         </div>
