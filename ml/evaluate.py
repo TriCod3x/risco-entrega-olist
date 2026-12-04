@@ -269,8 +269,8 @@ def escrever_model_card(meta, res, fx, imp, erros, mensal, oof) -> None:
 | Responsáveis | Frazão (modelagem), Italo (dados) — ver README |
 
 ## 1. Finalidade
-Estimar, **no momento da compra**, a probabilidade de o pedido ser entregue **em dia posterior à data
-prometida ao cliente**, e traduzi-la em uma faixa de risco (baixo, médio, alto) para que a **logística**
+Calcular, **no momento da compra**, um escore de risco (ordenação) de o pedido ser entregue **em dia posterior à data
+prometida ao cliente**, e traduzi-lo em uma faixa de risco (baixo, médio, alto) para que a **logística**
 priorize o envio e o **atendimento** avise o cliente antes de ele reclamar.
 
 É **apoio à decisão**: um humano decide o que fazer. Qualquer predição pode ser revista por um gestor
@@ -321,7 +321,7 @@ Duas validações, as duas **só no treino**:
 - Todos os modelos superam o **Dummy** (lift 1,0).
 - Escolhido: **{meta['algoritmo']}**, o de maior lift temporal. Gradient Boosting, Random Forest e Regressão Logística ficam
   próximos na validação temporal: o limite está na **informação disponível na compra**, não no algoritmo. O SVM linear não
-  entra na escolha porque não fornece probabilidade (exigida pela API).
+  entra na escolha porque não tem `predict_proba`, de onde sai o escore de risco (ordenação) exigido pela API.
 
 ### 5.1 A lição do primeiro teste: por que a validação temporal virou o critério
 Na primeira versão, o modelo usava **mês** e **dia da semana** da compra e foi escolhido só pelo StratifiedKFold (PR-AUC {_n(v0_cv)} no CV).
@@ -356,7 +356,7 @@ Escolhidos nas predições da **validação temporal** dentro do treino (meses q
 - **Limiar = {_n(meta['limiar'], 3)}**: ponto de máximo F2. Na validação, sinaliza {_pct(meta['validacao_no_limiar']['pct_pedidos'])} dos pedidos, com
   recall de {_pct(meta['validacao_no_limiar']['recall'])} e precisão de {_pct(meta['validacao_no_limiar']['precisao'])}. O F2 privilegia encontrar atrasos e, como o sinal
   na compra é fraco, isso significa sinalizar muitos pedidos. Por isso a faixa média pede só uma ação barata (acompanhar a postagem).
-- **Corte alto = {_n(meta['corte_alto'], 3)}**: percentil 90 das probabilidades na validação. A faixa alta reúne os **10% de pedidos de
+- **Corte alto = {_n(meta['corte_alto'], 3)}**: percentil 90 dos escores de risco (ordenação) na validação. A faixa alta reúne os **10% de pedidos de
   maior risco**, critério de **capacidade**: o contato proativo é a ação mais cara, e ~1 em cada 10 pedidos é um volume que o
   atendimento consegue contatar. Na validação, essa faixa teve precisão de {_pct(meta['validacao_no_corte_alto']['precisao'])}
   ({_n(meta['validacao_no_corte_alto']['precisao'] / meta['taxa_base_validacao'], 1)}× a taxa base de {_pct(meta['taxa_base_validacao'])}) e concentrou {_pct(meta['validacao_no_corte_alto']['recall'])} dos atrasos.
@@ -402,7 +402,7 @@ lift mostra quantas vezes a taxa de atraso da faixa supera a média.
 |---|---|
 {top_imp}
 
-- **Local** (por predição): para cada grupo de features, quanto a probabilidade muda se ele for trocado pelo
+- **Local** (por predição): para cada grupo de features, quanto o escore de risco (ordenação) muda se ele for trocado pelo
   valor típico do treino. A API devolve os 3 fatores de maior impacto em linguagem simples, por exemplo
   "vendedor e cliente em UFs diferentes (~2000 km) (+)". O notebook 04 compara com SHAP.
 
@@ -441,7 +441,7 @@ lift mostra quantas vezes a taxa de atraso da faixa supera a média.
   preço de encontrar {_pct(m['recall'])} dos atrasos com um sinal fraco. Por isso a faixa **média** pede só acompanhamento
   (barato), e o contato proativo fica para a **alta**. Se a operação não comportar esse volume, o limiar pode subir: a
   curva em `reports/limiar_curva.csv` mostra a troca entre recall e volume.
-- **Escala da probabilidade:** ver a nota da seção 6.
+- **Escala do escore de risco (ordenação):** ver a nota da seção 6.
 - **População:** treinado só com pedidos entregues. Pedidos que serão cancelados também recebem escore.
 
 ## 10. Versão e manutenção

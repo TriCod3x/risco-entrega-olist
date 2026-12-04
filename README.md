@@ -66,13 +66,13 @@ reports/         relatórios e figuras gerados pelo código (números citados na
 model-service/   FastAPI + artefatos do modelo + testes
 backend/         Spring Boot (controller, service, repository, dto, entity, mapper, exception, security, config)
 frontend/        React + Vite + TypeScript, servido por nginx no Docker
-docs/            catalogo_dados.csv (catálogo e dicionário de dados)
+docs/            governança, model card, API, linhagem e catálogo de dados (.md e .csv)
 ```
 
 ## 4. Resultados do modelo
 
 Detalhes, justificativas e gráficos nos notebooks [03](notebooks/03_modelagem.ipynb) e
-[04](notebooks/04_explicabilidade.ipynb). Todos os números abaixo saíram do código, rodado sobre os dados reais.
+[04](notebooks/04_explicabilidade.ipynb) e no [model card](docs/model_card.md). Todos os números abaixo saíram do código, rodado sobre os dados reais.
 
 - **População:** 96.203 pedidos entregues entre jan/2017 e ago/2018; **6,79%** atrasaram.
 - **Divisão temporal:** treino de jan/2017 a mar/2018 (64.053 pedidos, 7,98% de atraso) e teste de abr a ago/2018
@@ -136,14 +136,14 @@ Resumo; as análises de qualidade e de k-anonimato estão no [notebook 02](noteb
   - Senhas em BCrypt, tokens JWT e credenciais só no `.env`.
   - Log de auditoria append-only.
   - Exportação mascarada: região, mês e faixa de valor.
-- **Papéis:** Data Stewards por domínio no [catálogo](docs/catalogo_dados.csv); controlador e encarregado indicados no
-  [aviso de privacidade](frontend/src/paginas/Privacidade.tsx).
+- **Papéis:** Data Owner, Data Steward, Data Custodian, controlador, operador, encarregado e a matriz de acesso
+  (papéis × recursos) estão em [docs/governanca.md](docs/governanca.md).
 - **Perfis de acesso:** `OPERADOR` vê só as análises que registrou; `GESTOR` vê o histórico geral, a auditoria e o
   dashboard, exporta dados mascarados, gerencia usuários e decide revisões. O gestor não decide uma revisão que ele
   mesmo pediu, nem de uma análise que ele mesmo registrou.
 - **Direitos do titular:** revisão humana de decisão automatizada (art. 20) em até 15 dias, registrada e mantida por 5 anos ([aviso de privacidade](frontend/src/paginas/Privacidade.tsx)).
 - **Linhagem:** do CSV (SHA-256) até a predição, que guarda a versão do modelo e a entrada exata
-  (hashes dos arquivos em [reports/linhagem_dados.json](reports/linhagem_dados.json)).
+  ([docs/linhagem.md](docs/linhagem.md); hashes dos arquivos em [reports/linhagem_dados.json](reports/linhagem_dados.json)).
 
 ## 7. Como executar
 
@@ -214,6 +214,8 @@ cd frontend && npm run build           # checagem de tipos + build
 ```
 
 ### 7.8 Como se autenticar
+As rotas, os perfis e o formato de erro estão em [docs/api.md](docs/api.md).
+
 - **Pela interface:** entre com um dos usuários de teste documentados no `.env.example` (um operador e um gestor).
 - **Pelo Swagger:**
   1. Chame `POST /api/auth/login` e copie o `accessToken`.
@@ -253,15 +255,16 @@ Declaração conforme a Resolução nº 005/2026 (CONSUP) da UNIFSA.
 - **Python:** pandas, NumPy, scikit-learn, joblib, matplotlib, SHAP, PyArrow, python-dotenv, Jupyter, FastAPI, Uvicorn,
   Pydantic, pytest, httpx (versões em `ml/requirements.txt` e `model-service/requirements.txt`).
 - **Java:** Spring Boot 3.5 (Web, Data JPA, Security, Validation, Actuator, Cache), Hibernate, Flyway, PostgreSQL JDBC,
-  jjwt, springdoc-openapi, Caffeine, H2, JUnit 5, Mockito, AssertJ.
+  jjwt, springdoc-openapi (Apache 2.0), Caffeine, H2, JUnit 5, Mockito, AssertJ.
 - **Front-end:** React 19, React Router, Vite, TypeScript, nginx.
-- **Infra:** Docker, Supabase (só como PostgreSQL hospedado), Git e GitHub.
+- **Infra:** Docker, Supabase (só como PostgreSQL hospedado), Vercel (hospedagem do front de demonstração, sem
+  back-end), Git e GitHub.
 - **IA:** Claude e Claude Code (Anthropic), ver seção 9.
 - **Código de terceiros no repositório:** Apache Maven Wrapper 3.3.4 (`backend/mvnw`, `backend/mvnw.cmd` e
   `backend/.mvn/wrapper/`), da Apache Software Foundation, licença
   [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Não há outros trechos de código de terceiros copiados além
   das bibliotecas listadas.
-- **Legislação:** Lei 13.709/2018 (LGPD), arts. 5º, 12, 13, 18, 19 e 20; Lei 12.965/2014 (Marco Civil), art. 15; CDC,
+- **Legislação:** Lei 13.709/2018 (LGPD), arts. 5º, 6º, 7º, 12, 13, 18, 19, 20, 33, 37 a 41 e 48; Lei 12.965/2014 (Marco Civil), art. 15; CDC,
   art. 27.
 - **Métodos:** Lundberg & Lee (2017), *A Unified Approach to Interpreting Model Predictions* (SHAP); Bergstra & Bengio
   (2012), *Random Search for Hyper-Parameter Optimization*; Mitchell et al. (2019), *Model Cards for Model Reporting*;
