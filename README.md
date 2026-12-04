@@ -69,6 +69,8 @@ frontend/        React + Vite + TypeScript, servido por nginx no Docker
 docs/            governança, model card, API, linhagem e catálogo de dados (.md e .csv)
 ```
 
+📄 [docs/documentacao_sistema.pdf](docs/documentacao_sistema.pdf): Documentação completa do sistema (arquitetura, banco, API, segurança, modelo, governança, testes e limitações).
+
 ## 4. Resultados do modelo
 
 Detalhes, justificativas e gráficos nos notebooks [03](notebooks/03_modelagem.ipynb) e
