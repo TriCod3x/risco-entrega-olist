@@ -43,6 +43,10 @@ export function Privacidade() {
           </table>
         </div>
         <p>
+          Os prazos acima são a <strong>política de retenção adotada</strong>. A eliminação ainda não é automatizada: não há
+          rotina de descarte, e ela é feita sob solicitação ao encarregado.
+        </p>
+        <p>
           <strong>Não coletamos</strong> nome, CPF, endereço, CEP, telefone ou coordenadas do cliente. Do cliente, só a UF.
           O campo "código do pedido" é opcional e não deve conter dados pessoais.
         </p>

@@ -30,7 +30,7 @@ log_auditoria (append-only)     refresh_token (hash SHA-256)
 |---|---|---|
 | `usuario` | operador ou gestor | e-mail único (409 se repetir); `senha_hash` BCrypt; `ativo` |
 | `registro_analise` | os dados do pedido (13 campos do modelo) | FK para o responsável; `CHECK`s com as regras de qualidade; `excluido_em` (soft delete) |
-| `predicao` | **histórico imutável** | nova linha a cada execução; guarda probabilidade, classe, faixa, mensagem, fatores (JSON), **a entrada exata enviada ao modelo** (JSON), versão do modelo e data/hora |
+| `predicao` | **histórico imutável** | nova linha a cada execução; guarda escore de risco, classe, faixa, mensagem, fatores (JSON), **a entrada exata enviada ao modelo** (JSON), versão do modelo e data/hora |
 | `solicitacao_revisao` | revisão humana (LGPD art. 20) | status PENDENTE → EM_ANALISE → CONCLUIDA; prazo de 15 dias; revisor ≠ solicitante e ≠ autor da análise |
 | `log_auditoria` | quem fez o quê | append-only; e-mail mascarado |
 | `refresh_token` | renovação de sessão | só o hash; rotação a cada uso |

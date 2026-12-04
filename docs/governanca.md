@@ -217,7 +217,7 @@ back-end lê o banco; o operador só vê os próprios registros) e pela exporta�
 |---|---|---|
 | **Remoção** | CEP, cidade, lat/long, comentário, título e nota da avaliação, dados de anúncio (tamanho do nome/descrição, fotos) | **necessidade**: o mínimo para a finalidade. Os dados de anúncio não têm relação plausível com atraso de entrega |
 | **Generalização** | CEP → UF → região; data/hora → prazo em dias (no modelo) e mês/ano (na exportação); lat/long → centroide da UF → distância entre UFs | **necessidade** e **adequação** |
-| **Faixas** | valor do pedido na exportação (até 50, 50–100, 100–200, 200–500, 500–1000, acima de 1000); probabilidade → faixa de risco baixo/médio/alto na interface | **necessidade** e **transparência** (o usuário recebe uma faixa compreensível) |
+| **Faixas** | valor do pedido na exportação (até 50, 50–100, 100–200, 200–500, 500–1000, acima de 1000); escore de risco → faixa de risco baixo/médio/alto na interface | **necessidade** e **transparência** (o usuário recebe uma faixa compreensível) |
 | **Pseudonimização** | `order_id`, `customer_unique_id`, `seller_id` → HMAC-SHA256(salt, id), truncado em 64 bits | **segurança**: os IDs do Olist são públicos, e um SHA-256 sem segredo seria revertido por dicionário. O salt fica no `.env` (fora do Git). O art. 13 §4º da LGPD define pseudonimização; como a associação continua possível para quem tem o segredo, o dado **continua sendo pessoal** (o art. 12 só exclui da lei o dado **anonimizado**) |
 | **Finalidade** | o modelo só prevê atraso; a interface exibe a finalidade e o aviso de apoio à decisão | **finalidade** e **transparência** |
 | **Não discriminação** | UF/região entram como fator **logístico** (distância, malha de transporte), não como atributo da pessoa; o efeito por região é monitorado na análise de erros (fase 2) | **não discriminação** (art. 6º, IX) |
@@ -300,7 +300,7 @@ O **model-service** (fase 3) valida a mesma entrada pelo `input_schema.json`, um
 | Papel | Quem seria | Responsabilidades | No projeto (simulação) |
 |---|---|---|---|
 | **Data Owner** | Diretor(a) de Operações/Logística | decide **para que** os dados de pedidos são usados; aprova acessos e a finalidade do modelo; aceita os riscos residuais (ex.: data exata no banco) | Nicolas |
-| **Data Steward** | Analista de governança de dados de cada domínio (Logística, Atendimento/CRM, Catálogo, Financeiro, Dados do Modelo) | mantém o catálogo, as definições (ex.: "o que é atraso"), as regras de qualidade e a classificação; aprova mudanças de esquema | Italo (Logística e Dados do Modelo); Frazão (Catálogo e Financeiro); Atendimento/CRM: **Steward de Atendimento/CRM** (papel registrado em `docs/catalogo_dados.csv`; integrante ainda não atribuído) |
+| **Data Steward** | Analista de governança de dados de cada domínio (Logística, Atendimento/CRM, Catálogo, Financeiro, Dados do Modelo) | mantém o catálogo, as definições (ex.: "o que é atraso"), as regras de qualidade e a classificação; aprova mudanças de esquema | Italo (Logística e Dados do Modelo); Frazão (Catálogo e Financeiro); Italo e Frazão (Atendimento/CRM) |
 | **Data Custodian** | Time de infraestrutura/engenharia de dados | opera o banco (Supabase), backups, criptografia, rotação de credenciais e do salt, logs; **não** decide uso | João |
 
 ### 8.2 Agentes de tratamento da LGPD (art. 5º, VI a VIII; arts. 37–41)
@@ -357,7 +357,7 @@ consultas. O front-end só esconde botões, e quem garante o acesso é o back-en
 | **Logs de acesso** | tabela `log_auditoria`: quem (usuário), o quê (ação + recurso + id), quando, IP e resultado. É **append-only** (sem endpoint de edição ou exclusão) e só o GESTOR consulta |
 | Histórico imutável | cada predição é uma **nova linha**; não existe UPDATE nem DELETE em `predicao` |
 | **DLP: o que nunca sai da API** | hash de senha, segredo JWT, salt, connection string, `cliente_id` pseudonimizado, stack trace (o `@RestControllerAdvice` devolve mensagem genérica) |
-| **DLP: mascaramento na exportação** | CSV do gestor sai com **região** (não UF), **mês/ano** (não data), **faixa de valor** (não valor), faixa de risco e probabilidade arredondada; e-mail do usuário mascarado (`ma***@dominio`); sem IDs de pedido/cliente. Escolha validada pelo k-anonimato (seção 6.2) |
+| **DLP: mascaramento na exportação** | CSV do gestor sai com **região** (não UF), **mês/ano** (não data), **faixa de valor** (não valor), faixa de risco e escore de risco arredondado; e-mail do usuário mascarado (`ma***@dominio`); sem IDs de pedido/cliente. Escolha validada pelo k-anonimato (seção 6.2) |
 | Validação de entrada | Bean Validation com as regras da seção 7.1 + schema no model-service |
 | Rate limiting (extra) | limite de requisições de login e predição por usuário/IP |
 

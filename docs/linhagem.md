@@ -48,7 +48,7 @@ flowchart LR
     J -->|carregado na subida| MS
     S -->|valida entrada| MS
     BE -->|HTTP interno| MS
-    MS -->|probabilidade, faixa, fatores, versão| BE
+    MS -->|escore de risco, faixa, fatores, versão| BE
     BE -->|INSERT nunca UPDATE| DB
 ```
 
