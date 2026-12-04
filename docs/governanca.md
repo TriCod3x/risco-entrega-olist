@@ -300,7 +300,7 @@ O **model-service** (fase 3) valida a mesma entrada pelo `input_schema.json`, um
 | Papel | Quem seria | Responsabilidades | No projeto (simulação) |
 |---|---|---|---|
 | **Data Owner** | Diretor(a) de Operações/Logística | decide **para que** os dados de pedidos são usados; aprova acessos e a finalidade do modelo; aceita os riscos residuais (ex.: data exata no banco) | Nicolas |
-| **Data Steward** | Analista de governança de dados de cada domínio (Logística, Atendimento/CRM, Catálogo, Financeiro, Dados do Modelo) | mantém o catálogo, as definições (ex.: "o que é atraso"), as regras de qualidade e a classificação; aprova mudanças de esquema | Italo (Logística e Dados do Modelo); Frazão (Catálogo e Financeiro); Italo e Frazão (Atendimento/CRM) |
+| **Data Steward** | Analista de governança de dados de cada domínio (Logística, Atendimento/CRM, Catálogo, Financeiro, Dados do Modelo) | mantém o catálogo, as definições (ex.: "o que é atraso"), as regras de qualidade e a classificação; aprova mudanças de esquema | Italo (Logística e Dados do Modelo); Frazão (Catálogo e Financeiro); Atendimento/CRM: Italo e Frazão (co-stewards). Mudanças de esquema desse domínio exigem aprovação dos dois e, em caso de impasse, decide o Data Owner (Nicolas) |
 | **Data Custodian** | Time de infraestrutura/engenharia de dados | opera o banco (Supabase), backups, criptografia, rotação de credenciais e do salt, logs; **não** decide uso | João |
 
 ### 8.2 Agentes de tratamento da LGPD (art. 5º, VI a VIII; arts. 37–41)
