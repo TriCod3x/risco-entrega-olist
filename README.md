@@ -33,6 +33,8 @@ pagamentos, avaliações, clientes, vendedores, produtos, geolocalização e tra
 > <https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce>, DOI 10.34740/KAGGLE/DSV/195341.
 > Licença **[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)**: atribuição, uso não comercial, compartilhamento pela mesma licença.
 
+**Uso dos dados.** Os dados foram usados exclusivamente para os fins deste trabalho. Não houve nenhuma tentativa de reidentificar pessoas reais, nem para testes. A análise de k-anonimato (notebook 02) mede o risco de reidentificação para reduzi-lo e não tenta identificar ninguém. Os usuários do sistema (operador e gestor) são contas de teste fictícias.
+
 Os CSVs **não** estão no repositório (`data/raw/` está no `.gitignore`). Veja [data/README.md](data/README.md) para obtê-los;
 o script confere o SHA-256 de cada arquivo contra a versão usada no treino.
 
@@ -101,7 +103,7 @@ não generalizava para meses futuros. O diagnóstico e a correção, feitos sem 
 
 **Explicabilidade:** a importância global é medida por permutation importance (o prazo prometido e a UF do cliente
 dominam) e comparada com SHAP. Cada predição traz os 3 principais fatores em linguagem simples, por exemplo
-"vendedor e cliente em UFs diferentes (~1932 km) (+)". Em 93% dos pedidos, o fator principal coincide com o SHAP.
+"vendedor e cliente em UFs diferentes (~1932 km) (+)". Em 93% de 200 pedidos analisados, o fator principal está entre os 3 principais do SHAP.
 
 ## 5. Limitações
 
@@ -134,8 +136,12 @@ Resumo; as análises de qualidade e de k-anonimato estão no [notebook 02](noteb
   - Senhas em BCrypt, tokens JWT e credenciais só no `.env`.
   - Log de auditoria append-only.
   - Exportação mascarada: região, mês e faixa de valor.
-- **Papéis:** Data Owner, Steward e Custodian; controlador, operador e encarregado; matriz papéis × recursos.
-- **Direitos do titular:** revisão humana de decisão automatizada (art. 20) em até 15 dias, registrada e mantida por 5 anos.
+- **Papéis:** Data Stewards por domínio no [catálogo](docs/catalogo_dados.csv); controlador e encarregado indicados no
+  [aviso de privacidade](frontend/src/paginas/Privacidade.tsx).
+- **Perfis de acesso:** `OPERADOR` vê só as análises que registrou; `GESTOR` vê o histórico geral, a auditoria e o
+  dashboard, exporta dados mascarados, gerencia usuários e decide revisões. O gestor não decide uma revisão que ele
+  mesmo pediu, nem de uma análise que ele mesmo registrou.
+- **Direitos do titular:** revisão humana de decisão automatizada (art. 20) em até 15 dias, registrada e mantida por 5 anos ([aviso de privacidade](frontend/src/paginas/Privacidade.tsx)).
 - **Linhagem:** do CSV (SHA-256) até a predição, que guarda a versão do modelo e a entrada exata
   (hashes dos arquivos em [reports/linhagem_dados.json](reports/linhagem_dados.json)).
 
@@ -237,6 +243,8 @@ Declaração conforme a Resolução nº 005/2026 (CONSUP) da UNIFSA.
 - **Decisões do grupo:** o alvo (pedido entregue depois da data prometida), a divisão temporal treino/teste, as métricas (PR-AUC e F2), o limiar, as faixas de risco e as escolhas de LGPD (minimização, pseudonimização, k-anonimato, revisão humana, perfis de acesso) foram decididos e validados por nós, com apoio da ferramenta.
 - **Auditoria final:** usamos o Claude Code também para conferir o projeto contra o enunciado e corrigir o que faltava (tratamento de erros da API, IP na auditoria, regra do revisor, documentação no Swagger e análise mensal do teste).
 - **Revisão:** revisamos o código e a documentação.
+- **Outras tarefas:** além de código, testes e documentação, a ferramenta ajudou no polimento visual do front-end, na configuração do ambiente de execução e na revisão do projeto contra o enunciado.
+- **Responsabilidade:** o grupo é capaz de explicar e defender todo o conteúdo entregue.
 - **Origem dos números:** os valores citados na documentação são produzidos pelo código executado sobre os dados reais e estão em reports/; não foram digitados manualmente.
 
 ## 10. Referências e terceiros
@@ -247,9 +255,14 @@ Declaração conforme a Resolução nº 005/2026 (CONSUP) da UNIFSA.
 - **Java:** Spring Boot 3.5 (Web, Data JPA, Security, Validation, Actuator, Cache), Hibernate, Flyway, PostgreSQL JDBC,
   jjwt, springdoc-openapi, Caffeine, H2, JUnit 5, Mockito, AssertJ.
 - **Front-end:** React 19, React Router, Vite, TypeScript, nginx.
-- **Infra:** Docker, Supabase (só como PostgreSQL hospedado).
-- **Legislação:** Lei 13.709/2018 (LGPD), arts. 5º, 6º, 7º, 12, 13, 18, 19, 20, 33, 37–41 e 48; Lei 12.965/2014 (Marco
-  Civil), art. 15; CDC, art. 27.
+- **Infra:** Docker, Supabase (só como PostgreSQL hospedado), Git e GitHub.
+- **IA:** Claude e Claude Code (Anthropic), ver seção 9.
+- **Código de terceiros no repositório:** Apache Maven Wrapper 3.3.4 (`backend/mvnw`, `backend/mvnw.cmd` e
+  `backend/.mvn/wrapper/`), da Apache Software Foundation, licença
+  [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Não há outros trechos de código de terceiros copiados além
+  das bibliotecas listadas.
+- **Legislação:** Lei 13.709/2018 (LGPD), arts. 5º, 12, 13, 18, 19 e 20; Lei 12.965/2014 (Marco Civil), art. 15; CDC,
+  art. 27.
 - **Métodos:** Lundberg & Lee (2017), *A Unified Approach to Interpreting Model Predictions* (SHAP); Bergstra & Bengio
   (2012), *Random Search for Hyper-Parameter Optimization*; Mitchell et al. (2019), *Model Cards for Model Reporting*;
   Sweeney (2002), *k-Anonymity*.
