@@ -6,7 +6,7 @@
 - **Antes**: junção bruta no nível pedido, sem nenhum tratamento — 99441 pedidos.
 - **Depois**: base tratada da variante B (entregues, janela 2017-01 a 2018-08) — 96203 pedidos.
 - "Avaliados" exclui nulos nas regras de acurácia (nulo é medido pela regra de completude).
-- Violações que permanecem "depois" estão explicadas em `docs/governanca.md` (seção Qualidade).
+- Violações que permanecem "depois" são analisadas em `notebooks/02_governanca_qualidade.ipynb`.
 
 ## Regras no nível do pedido
 

@@ -64,13 +64,13 @@ reports/         relatórios e figuras gerados pelo código (números citados na
 model-service/   FastAPI + artefatos do modelo + testes
 backend/         Spring Boot (controller, service, repository, dto, entity, mapper, exception, security, config)
 frontend/        React + Vite + TypeScript, servido por nginx no Docker
-docs/            governanca · catalogo_dados · linhagem · model_card · api
+docs/            catalogo_dados.csv (catálogo e dicionário de dados)
 ```
 
 ## 4. Resultados do modelo
 
-Detalhes, justificativas e gráficos em [docs/model_card.md](docs/model_card.md) e nos notebooks 03 e 04. Todos os
-números abaixo saíram do código, rodado sobre os dados reais.
+Detalhes, justificativas e gráficos nos notebooks [03](notebooks/03_modelagem.ipynb) e
+[04](notebooks/04_explicabilidade.ipynb). Todos os números abaixo saíram do código, rodado sobre os dados reais.
 
 - **População:** 96.203 pedidos entregues entre jan/2017 e ago/2018; **6,79%** atrasaram.
 - **Divisão temporal:** treino de jan/2017 a mar/2018 (64.053 pedidos, 7,98% de atraso) e teste de abr a ago/2018
@@ -97,7 +97,7 @@ números abaixo saíram do código, rodado sobre os dados reais.
 **Leitura honesta:** o modelo **ordena** o risco cerca de 2× melhor que o acaso. A faixa baixa tem metade da taxa média de
 atraso e a alta quase o dobro. Ele não acerta pedido a pedido: o atraso depende muito do que acontece depois da compra.
 A primeira versão usava o **mês** da compra e parecia muito melhor na validação cruzada embaralhada (PR-AUC ~0,28), mas
-não generalizava para meses futuros. O diagnóstico e a correção, feitos sem usar o teste, estão no model card, seção 5.1.
+não generalizava para meses futuros. O diagnóstico e a correção, feitos sem usar o teste, estão no [notebook 03](notebooks/03_modelagem.ipynb).
 
 **Explicabilidade:** a importância global é medida por permutation importance (o prazo prometido e a UF do cliente
 dominam) e comparada com SHAP. Cada predição traz os 3 principais fatores em linguagem simples, por exemplo
@@ -111,7 +111,7 @@ dominam) e comparada com SHAP. Cada predição traz os 3 principais fatores em l
   o número de "escore".
 - A taxa de atraso varia muito por mês (de ~1% a ~19%). É preciso monitorar e retreinar.
 - O ganho de ~2× é a média do teste. Mês a mês o lift vai de 6,6 (jun/2018) a 0,95 (ago/2018), quando o modelo não ordenou
-  melhor que o acaso ([model card, seção 9](docs/model_card.md), `reports/desempenho_mensal_teste.csv`).
+  melhor que o acaso (`reports/desempenho_mensal_teste.csv`).
 - A faixa alta foi pensada para 10% dos pedidos, mas reuniu 19,3% no teste: o corte fixo precisa ser recalculado em uso real.
 - Rotas longas (Norte e Nordeste) recebem mais falsos positivos. O fator é logístico e é monitorado
   (`reports/analise_erros.csv`).
@@ -119,14 +119,14 @@ dominam) e comparada com SHAP. Cada predição traz os 3 principais fatores em l
 
 ## 6. LGPD e governança
 
-Resumo; o documento completo é [docs/governanca.md](docs/governanca.md).
+Resumo; as análises de qualidade e de k-anonimato estão no [notebook 02](notebooks/02_governanca_qualidade.ipynb).
 
 - **Finalidade e necessidade:** o modelo usa 13 campos do pedido. CEP, cidade, coordenadas, nome e comentários foram
   **removidos**. O CEP foi **generalizado** para UF e região, e os IDs **pseudonimizados** com HMAC-SHA256 e um salt guardado
   fora do repositório. A análise de k-anonimato mostrou que CEP + data/hora deixava 99,45% dos pedidos únicos; com
   UF + mês + dia da semana, são 0,18%.
 - **Catálogo:** 85 colunas com origem, tipo, valores válidos, responsável, % de faltantes, classificação LGPD e
-  confidencialidade ([docs/catalogo_dados.md](docs/catalogo_dados.md)).
+  confidencialidade ([docs/catalogo_dados.csv](docs/catalogo_dados.csv)).
 - **Qualidade:** 36 regras (24 no nível do pedido e 12 nas tabelas brutas) com relatório antes e depois do tratamento. As 18 que valem para um pedido individual são
   reimplementadas na API Java (Bean Validation) e no model-service.
 - **Segurança:**
@@ -137,7 +137,7 @@ Resumo; o documento completo é [docs/governanca.md](docs/governanca.md).
 - **Papéis:** Data Owner, Steward e Custodian; controlador, operador e encarregado; matriz papéis × recursos.
 - **Direitos do titular:** revisão humana de decisão automatizada (art. 20) em até 15 dias, registrada e mantida por 5 anos.
 - **Linhagem:** do CSV (SHA-256) até a predição, que guarda a versão do modelo e a entrada exata
-  ([docs/linhagem.md](docs/linhagem.md)).
+  (hashes dos arquivos em [reports/linhagem_dados.json](reports/linhagem_dados.json)).
 
 ## 7. Como executar
 
@@ -181,7 +181,7 @@ python ml/quality_rules.py       # relatório de qualidade antes/depois
 python ml/catalogo.py            # catálogo de dados
 python ml/privacidade.py         # k-anonimato
 python ml/train.py               # comparação, busca, limiar, artefatos (~5 min)
-python ml/evaluate.py            # teste, explicabilidade, model card
+python ml/evaluate.py            # teste e explicabilidade
 jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb   # notebooks do zero
 ```
 Os artefatos do modelo já estão versionados em `model-service/artifacts/`. Para só rodar o sistema, este passo não é necessário.
@@ -223,8 +223,8 @@ Cada integrante é dono de uma área e também contribuiu em outra, para que tod
 
 | Integrante | Área principal | Também fez |
 |---|---|---|
-| **Italo** | Dados e governança: junção, regras de qualidade, `governanca.md`, linhagem | DTOs e validações do back-end, página de privacidade |
-| **Frazão** | Modelo de IA: treino, validação temporal, notebooks 01 e 03, model card | integração back-end ↔ model-service, testes do back-end, página de transparência |
+| **Italo** | Dados e governança: junção, regras de qualidade, governança, linhagem | DTOs e validações do back-end, página de privacidade |
+| **Frazão** | Modelo de IA: treino, validação temporal, notebooks 01 e 03 | integração back-end ↔ model-service, testes do back-end, página de transparência |
 | **Nicolas** | Back-end: entidades, Flyway, JWT/segurança | notebook 02 (governança e k-anonimato), avaliação do modelo, telas de gestão |
 | **João** | model-service (FastAPI) e front-end | explicabilidade/SHAP, revisão humana, auditoria e relatórios no back-end, Docker |
 

@@ -7,7 +7,7 @@ Duas camadas:
      máximos e as regras cruzadas (CON-01..04, TEM-02).
 
 O back-end Java aplica as mesmas regras com Bean Validation; esta é a segunda barreira, caso
-alguém chame o serviço sem passar pelo back-end (ver docs/governanca.md, seção 7.1).
+alguém chame o serviço sem passar pelo back-end (ver reports/relatorio_qualidade.md).
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ class PedidoEntrada(BaseModel):
     parcelas: int
 
 
-# Campo -> ID da regra em ml/quality_rules.py / docs/governanca.md (seção 7.1).
+# Campo -> ID da regra em ml/quality_rules.py / reports/relatorio_qualidade.md.
 # (regra de domínio/mínimo, regra de máximo)
 REGRA_DO_CAMPO = {
     "valor_produtos": ("ACU-01", "ACU-11"), "valor_frete": ("ACU-02", "ACU-11"), "parcelas": ("ACU-03", "ACU-03"),

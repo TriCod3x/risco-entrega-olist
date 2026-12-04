@@ -1,4 +1,4 @@
-/** Aviso de privacidade (resume docs/governanca.md). */
+/** Aviso de privacidade (resumo das práticas de LGPD do sistema). */
 export function Privacidade() {
   return (
     <>

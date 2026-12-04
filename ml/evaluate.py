@@ -274,7 +274,7 @@ prometida ao cliente**, e traduzi-la em uma faixa de risco (baixo, médio, alto)
 priorize o envio e o **atendimento** avise o cliente antes de ele reclamar.
 
 É **apoio à decisão**: um humano decide o que fazer. Qualquer predição pode ser revista por um gestor
-(LGPD art. 20; ver `docs/governanca.md`, seção 10).
+(LGPD art. 20).
 
 ## 2. Usos indevidos (não use para)
 - avaliar, punir ou negar atendimento a **clientes** (o risco é do *pedido/rota*, não da pessoa);
@@ -449,7 +449,7 @@ lift mostra quantas vezes a taxa de atraso da faixa supera a média.
   {_n(LIFT_MINIMO, 1)} (o pior bloco da validação temporal teve {_n(pior_bloco, 2)}), ou mudar a política de prazos. Esse mínimo é um critério de
   operação, definido depois da análise do teste: não mudou o modelo, o limiar nem as faixas.
 - Por esse critério, {texto_alerta}.
-- Toda predição grava `versao_modelo`. A linhagem completa está em `docs/linhagem.md`.
+- Toda predição grava `versao_modelo`. A linhagem dos dados está em `reports/linhagem_dados.json`.
 - Bibliotecas: {meta['versoes_bibliotecas']}.
 """
     (C.DOCS / "model_card.md").write_text(texto, encoding="utf-8")

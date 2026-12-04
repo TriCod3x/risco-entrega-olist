@@ -33,7 +33,7 @@ public final class Respostas {
             Long id,
             Long registroId,
             UsuarioResumo usuario,
-            @Schema(description = "Escore de risco (0 a 1). Não é a chance exata de atraso — ver model card.", example = "0.8329")
+            @Schema(description = "Escore de risco (0 a 1). Não é a chance exata de atraso.", example = "0.8329")
             BigDecimal probabilidade,
             @Schema(description = "1 = acima do limiar (sinalizado)", example = "1") Integer classe,
             FaixaRisco faixaRisco,

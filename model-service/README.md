@@ -53,11 +53,11 @@ Resposta 200:
 ```
 
 - `probabilidade` é um **escore de risco**. O modelo foi treinado com `class_weight="balanced"`, que infla a escala,
-  então o número não é a chance real de atraso (ver `docs/model_card.md`, seção 6).
+  então o número não é a chance real de atraso.
 - `classe = 1` quando o escore ≥ limiar; `faixa_risco` usa o limiar e o corte alto do `metadata.json`.
 - `principais_fatores`: os 3 grupos de maior impacto, calculados por substituição pelo valor típico do treino (`ml/explicacao.py`).
 
-Resposta 422 (mesmo formato de erro do back-end; cada erro cita o ID da regra de `docs/governanca.md` §7.1):
+Resposta 422 (mesmo formato de erro do back-end; cada erro cita o ID da regra de `reports/relatorio_qualidade.md`):
 
 ```json
 {"timestamp": "...", "status": 422, "erro": "Unprocessable Entity",

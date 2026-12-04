@@ -77,7 +77,7 @@ LIMITES = {
 
 # --- Janela temporal usada no modelo ------------------------------------------------------
 # 2016 tem meses vazios (nov/2016 sem pedidos) e set-out/2018 só tem pedidos censurados
-# (ainda não entregues quando a base foi extraída). Ver docs/governanca.md, seção 3.
+# (ainda não entregues quando a base foi extraída).
 INICIO_JANELA = "2017-01-01"
 FIM_JANELA = "2018-08-31 23:59:59"
 # Divisão temporal: treino = compras até 31/03/2018; teste = abril a agosto/2018.

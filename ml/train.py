@@ -53,7 +53,7 @@ N_FOLDS = 5
 CAPACIDADE_ALTO = 0.10  # faixa "alto" = 10% dos pedidos de maior risco (capacidade de contato do atendimento)
 # Validação temporal dentro do treino: treina com o passado, valida no bloco seguinte.
 BLOCOS_TEMPORAIS = [("2017-10-01", "2018-01-01"), ("2018-01-01", "2018-04-01")]
-BETA = 2  # F2: recall pesa 4x mais que precisão (ver docs/model_card.md, "Qual erro custa mais")
+BETA = 2  # F2: recall pesa 4x mais que precisão
 
 F2 = make_scorer(fbeta_score, beta=BETA, zero_division=0)
 METRICAS_CV = {

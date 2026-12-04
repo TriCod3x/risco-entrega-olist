@@ -104,7 +104,7 @@ export function Transparencia() {
             <li>Rotas longas (Norte e Nordeste) são sinalizadas com mais frequência, inclusive quando chegam no prazo.</li>
             <li>Treinado com dados de 2017–2018 de um marketplace. Em outros contextos, precisa ser retreinado e reavaliado.</li>
           </ul>
-          <p className="campo-dica">Versão {m.versao_modelo} · treinado em {data(m.data_treino)} · model card completo em docs/model_card.md.</p>
+          <p className="campo-dica">Versão {m.versao_modelo} · treinado em {data(m.data_treino)}.</p>
         </section>
       )}
     </>

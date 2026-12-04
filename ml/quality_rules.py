@@ -7,7 +7,7 @@ Cada regra é declarada UMA vez neste arquivo, com:
   - a função que valida (devolve uma Series booleana: True = registro válido; NaN = não avaliado)
   - se ela vale para um caso individual (na_api=True) e, nesse caso, como ela foi
     reimplementada no back-end Java (campo do DTO + anotação / validador).
-A tabela "regra Python  x  regra na API" do docs/governanca.md é gerada a partir daqui,
+A tabela "regra Python  x  regra na API" do reports/relatorio_qualidade.md é gerada a partir daqui,
 então os dois lados nunca divergem sem que alguém perceba.
 
 Saídas:
@@ -239,7 +239,7 @@ def gerar_markdown(rel: pd.DataFrame, n_brutos: int, n_tratados: int) -> str:
 - **Antes**: junção bruta no nível pedido, sem nenhum tratamento — {n_brutos} pedidos.
 - **Depois**: base tratada da variante B (entregues, janela 2017-01 a 2018-08) — {n_tratados} pedidos.
 - "Avaliados" exclui nulos nas regras de acurácia (nulo é medido pela regra de completude).
-- Violações que permanecem "depois" estão explicadas em `docs/governanca.md` (seção Qualidade).
+- Violações que permanecem "depois" são analisadas em `notebooks/02_governanca_qualidade.ipynb`.
 
 ## Regras no nível do pedido
 

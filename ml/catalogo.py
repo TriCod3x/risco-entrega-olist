@@ -22,7 +22,7 @@ import config as C  # noqa: E402
 from olist_features import DESCRICOES_DERIVADAS, FEATURES_FORA_DO_MODELO, DerivarFeatures  # noqa: E402
 from prepare_data import carregar_brutos  # noqa: E402
 
-# Responsáveis (papel de Data Steward por domínio — ver docs/governanca.md, seção Papéis)
+# Responsáveis (papel de Data Steward por domínio)
 ST_LOG = "Steward de Logística"
 ST_CRM = "Steward de Atendimento/CRM"
 ST_CAT = "Steward de Catálogo"

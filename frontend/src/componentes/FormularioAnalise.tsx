@@ -13,7 +13,7 @@ const VAZIO: Valores = {
 };
 
 /**
- * Validação no navegador = as MESMAS regras do back-end (docs/governanca.md §7.1), só para dar
+ * Validação no navegador = as MESMAS regras do back-end (reports/relatorio_qualidade.md), só para dar
  * retorno rápido. Quem garante é o servidor: se algo passar daqui, o back-end devolve 400/422 e
  * mostramos o erro no campo certo.
  */

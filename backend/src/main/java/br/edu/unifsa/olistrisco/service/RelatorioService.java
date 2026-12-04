@@ -82,7 +82,7 @@ public class RelatorioService {
     }
 
     /**
-     * CSV para análise fora do sistema, com MASCARAMENTO (DLP, docs/governanca.md §9.1):
+     * CSV para análise fora do sistema, com MASCARAMENTO (DLP):
      * região em vez de UF, mês/ano em vez de data, faixa de valor em vez de valor, sem IDs de
      * pedido/cliente, sem categoria, e-mail do responsável mascarado. A combinação
      * região + mês/ano + faixa de valor deixou 0,01% de registros únicos no teste de k-anonimato.

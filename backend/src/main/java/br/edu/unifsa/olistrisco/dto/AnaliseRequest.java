@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * Dados do pedido no momento da compra. As anotações são as MESMAS regras de qualidade de
- * ml/quality_rules.py (docs/governanca.md, seção 7.1) — o ID da regra está em cada comentário.
+ * ml/quality_rules.py (reports/relatorio_qualidade.md) — o ID da regra está em cada comentário.
  * @Digits: o banco guarda 2 casas decimais; sem ele, 0.001 passaria aqui e viraria 0.00 no banco.
  * A regra ACU-09 (categoria no catálogo) depende da lista do modelo e é checada no serviço (422).
  */
