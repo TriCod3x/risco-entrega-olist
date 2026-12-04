@@ -1,7 +1,7 @@
 # API do back-end (Spring Boot)
 
 > Documentação interativa: **http://localhost:8080/swagger-ui.html** (clique em *Authorize* e cole o token).
-> Este arquivo resume as decisões para quem vai explicar o sistema na entrevista.
+> Este arquivo resume as decisões de projeto da API.
 
 ## Arquitetura em camadas
 

@@ -100,7 +100,7 @@ export function FormularioAnalise({ inicial, rotuloBotao, aoEnviar, exemplos = f
     }
   }
 
-  /** Preenche o formulário com um cenário de demonstração. Não envia nada. */
+  /** Preenche o formulário com um cenário de exemplo. Não envia nada. */
   function preencher(tipo: "longa" | "local") {
     const compra = agoraLocal();
     const cat = categorias.includes("informatica_acessorios") ? "informatica_acessorios" : (categorias[0] ?? "");
@@ -120,8 +120,8 @@ export function FormularioAnalise({ inicial, rotuloBotao, aoEnviar, exemplos = f
   return (
     <form onSubmit={enviar} noValidate>
       {exemplos && (
-        <div className="exemplos" role="group" aria-label="Exemplos para demonstração">
-          <span className="campo-dica">Demonstração (só preenche, não envia):</span>
+        <div className="exemplos" role="group" aria-label="Exemplos de preenchimento">
+          <span className="campo-dica">Exemplos de preenchimento:</span>
           <button type="button" className="btn btn-sec" onClick={() => preencher("longa")}>Preencher exemplo: rota longa</button>
           <button type="button" className="btn btn-sec" onClick={() => preencher("local")}>Preencher exemplo: rota local</button>
         </div>

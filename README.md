@@ -1,6 +1,6 @@
 # Risco de Entrega: apoio à decisão para pedidos com risco de atraso
 
-**Trabalho Final Integrado** de Inteligência Artificial, Governança de Dados e Desenvolvimento Back-end.
+Projeto integrado de Inteligência Artificial, Governança de Dados e Desenvolvimento Back-end.
 UNIFSA, Engenharia de Software, 2026. **Contexto 5, variante B**: *o pedido vai ser entregue depois da data prevista?*
 
 | | |
@@ -64,7 +64,7 @@ reports/         relatórios e figuras gerados pelo código (números citados na
 model-service/   FastAPI + artefatos do modelo + testes
 backend/         Spring Boot (controller, service, repository, dto, entity, mapper, exception, security, config)
 frontend/        React + Vite + TypeScript, servido por nginx no Docker
-docs/            governanca · catalogo_dados · linhagem · model_card · api · guia_entrevista · roteiro_video
+docs/            governanca · catalogo_dados · linhagem · model_card · api
 ```
 
 ## 4. Resultados do modelo
@@ -169,7 +169,7 @@ cp .env.example .env        # e preencha os valores (o .env NUNCA vai para o Git
 4. **Não crie tabelas no painel.** Na primeira subida do back-end, o Flyway cria tudo e o seed cria os usuários de teste.
 
 > ⚠️ **O plano gratuito do Supabase pausa o projeto depois de ~7 dias sem uso.** Reative-o no painel (**Restore project**)
-> **antes da entrega e da entrevista**. Sem internet, use o Postgres local (seção 7.6).
+> **antes de usar o sistema**. Sem internet, use o Postgres local (seção 7.6).
 
 ### 7.4 Dados e modelo (Python)
 ```bash
@@ -214,13 +214,12 @@ cd frontend && npm run build           # checagem de tipos + build
   2. Clique em **Authorize** e cole o token.
   3. O token vale 30 minutos. Para renovar, use `POST /api/auth/refresh` com o `refreshToken`.
 
-**Fluxo de demonstração:** login como operador → Nova análise → resultado (faixa, fatores, aviso) → Solicitar revisão
+**Fluxo de uso:** login como operador → Nova análise → resultado (faixa, fatores, aviso) → Solicitar revisão
 humana → login como gestor → Revisões (decidir) → Auditoria (histórico, filtros, log de acessos, exportação) → Dashboard.
 
 ## 8. Divisão do trabalho
 
-Cada integrante é dono de uma área e também contribuiu em outra, para que todos conheçam o sistema inteiro
-([docs/guia_entrevista.md](docs/guia_entrevista.md)).
+Cada integrante é dono de uma área e também contribuiu em outra, para que todos conheçam o sistema inteiro.
 
 | Integrante | Área principal | Também fez |
 |---|---|---|
@@ -237,7 +236,7 @@ Declaração conforme a Resolução nº 005/2026 (CONSUP) da UNIFSA.
 - **Ferramenta:** usamos o Claude (Anthropic), incluindo o Claude Code, como apoio ao desenvolvimento: escrita e revisão de código (back-end, model-service e front-end), testes automatizados e redação da documentação.
 - **Decisões do grupo:** o alvo (pedido entregue depois da data prometida), a divisão temporal treino/teste, as métricas (PR-AUC e F2), o limiar, as faixas de risco e as escolhas de LGPD (minimização, pseudonimização, k-anonimato, revisão humana, perfis de acesso) foram decididos e validados por nós, com apoio da ferramenta.
 - **Auditoria final:** usamos o Claude Code também para conferir o projeto contra o enunciado e corrigir o que faltava (tratamento de erros da API, IP na auditoria, regra do revisor, documentação no Swagger e análise mensal do teste).
-- **Revisão:** revisamos o código e a documentação e nos preparamos para explicar o sistema (docs/guia_entrevista.md).
+- **Revisão:** revisamos o código e a documentação.
 - **Origem dos números:** os valores citados na documentação são produzidos pelo código executado sobre os dados reais e estão em reports/; não foram digitados manualmente.
 
 ## 10. Referências e terceiros

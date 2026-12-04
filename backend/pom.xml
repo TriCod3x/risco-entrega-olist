@@ -14,7 +14,7 @@
     <artifactId>olist-risco-backend</artifactId>
     <version>1.0.0</version>
     <name>olist-risco-backend</name>
-    <description>Back-end do sistema de risco de atraso na entrega (Trabalho Final Integrado UNIFSA)</description>
+    <description>Back-end do sistema de risco de atraso na entrega</description>
 
     <properties>
         <java.version>21</java.version>

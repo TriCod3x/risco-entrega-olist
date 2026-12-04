@@ -32,7 +32,7 @@ public class OpenApiConfig {
                         .title("API — Risco de atraso na entrega (Olist)")
                         .version("1.0.0")
                         .description("""
-                                Back-end do Trabalho Final Integrado (UNIFSA). Recebe os dados de um pedido no momento da \
+                                Back-end do sistema de risco de atraso na entrega. Recebe os dados de um pedido no momento da \
                                 compra, chama o serviço do modelo e guarda o histórico IMUTÁVEL de predições.
 
                                 **Como autenticar:** POST /api/auth/login com um usuário de teste (ver .env.example), \

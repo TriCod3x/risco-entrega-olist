@@ -49,7 +49,7 @@ export function Layout() {
         <Outlet />
       </main>
       <footer className="rodape">
-        Dados: Brazilian E-Commerce Public Dataset by Olist (CC BY-NC-SA 4.0) · Trabalho Final Integrado UNIFSA ·
+        Dados: Brazilian E-Commerce Public Dataset by Olist (CC BY-NC-SA 4.0) ·
         sistema de apoio à decisão
       </footer>
     </div>

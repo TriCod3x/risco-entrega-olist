@@ -40,9 +40,6 @@ export function Login() {
         <MensagemErro erro={erro} />
         <button className="btn" disabled={enviando}>{enviando ? "Entrando…" : "Entrar"}</button>
       </form>
-      <p className="campo-dica" style={{ marginTop: 16 }}>
-        Usuários de teste estão documentados no <code>.env.example</code> do repositório.
-      </p>
     </div>
   );
 }
